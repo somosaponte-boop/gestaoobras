@@ -7,6 +7,15 @@ import { UIProvider } from './components/ui'
 import App from './App'
 import './index.css'
 
+// Quando sai versão nova, o service worker assume e a página recarrega uma vez
+if ('serviceWorker' in navigator) {
+  const tinha = !!navigator.serviceWorker.controller
+  let recarregou = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (tinha && !recarregou) { recarregou = true; location.reload() }
+  })
+}
+
 const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 20_000, refetchOnWindowFocus: true, retry: 1 } },
 })

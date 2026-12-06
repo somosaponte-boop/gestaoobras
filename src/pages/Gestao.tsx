@@ -1,3 +1,4 @@
+import { AvisosCelular } from '../components/AvisosCelular'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Box, CalendarDays, Clock, Gavel, Pencil, Plus, Route, Users } from 'lucide-react'
@@ -78,6 +79,7 @@ export function Painel() {
 
   return (
     <Layout titulo="Painel">
+      <AvisosCelular compacto dispensavel />
       <div className="kpis">
         <div className="card kpi"><div className="l">Tarefas hoje</div><div className="v">{deHoje.length}</div></div>
         <div className="card kpi"><div className="l">Em execução agora</div><div className="v">{exec.length}</div></div>

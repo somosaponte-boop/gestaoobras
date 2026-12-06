@@ -14,7 +14,7 @@ export function AvisosCelular({ compacto, dispensavel }: { compacto?: boolean; d
   const { toast } = useUI()
   const { estado, ligar, desligar } = usePush(eu?.id)
   const [fora, setFora] = useState(() => dispensavel && localStorage.getItem(DISPENSADO) === '1')
-  if (fora || estado === 'carregando' || estado === 'sem-suporte') return null
+  if (fora || estado === 'carregando') return null
 
   if (estado === 'ligado') {
     if (compacto) return null
@@ -30,6 +30,14 @@ export function AvisosCelular({ compacto, dispensavel }: { compacto?: boolean; d
   const fechar = dispensavel && (
     <button className="btn sm ghost" style={{ marginLeft: 'auto', alignSelf: 'flex-start', padding: 4 }} aria-label="Agora não"
       onClick={() => { localStorage.setItem(DISPENSADO, '1'); setFora(true) }}><X size={15} /></button>
+  )
+
+  if (estado === 'sem-suporte') return (
+    <div className="alert amber" style={{ marginBottom: 8 }}>
+      <BellOff size={17} />
+      <div>Este navegador não recebe avisos. Abra o sistema no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), fora do WhatsApp, para ativar.</div>
+      {fechar}
+    </div>
   )
 
   if (estado === 'instalar') return (
