@@ -57,7 +57,7 @@ export default function Layout({ titulo, acao, children }: { titulo: string; aca
     <div className="app">
       <aside className="side">
         <div className="marca">
-          <img src="/ponte-icon.svg" alt="" style={{ filter: 'brightness(0) invert(1)' }} />
+          <img src={import.meta.env.BASE_URL + 'ponte-icon.svg'} alt="" style={{ filter: 'brightness(0) invert(1)' }} />
           <div><b>Obras</b><small>A Ponte · 6 espaços</small></div>
         </div>
         {sec('Visão geral', g)}

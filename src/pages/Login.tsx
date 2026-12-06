@@ -53,7 +53,7 @@ export default function Login() {
   return (
     <div className="login">
       <div className="arte">
-        <img src="/ponte-h-white.svg" alt="A Ponte" style={{ height: 30, width: 'auto', position: 'relative', zIndex: 1, alignSelf: 'flex-start', filter: 'brightness(0) invert(1)' }} />
+        <img src={import.meta.env.BASE_URL + 'ponte-h-white.svg'} alt="A Ponte" style={{ height: 30, width: 'auto', position: 'relative', zIndex: 1, alignSelf: 'flex-start', filter: 'brightness(0) invert(1)' }} />
         <div style={{ position: 'relative', zIndex: 1 }}>
           <h1>Obras e manutenção, num lugar só.</h1>
           <p>Agenda da equipe sem conflitos, pedidos de material do pedido até a chegada, e cada espaço em dia.</p>

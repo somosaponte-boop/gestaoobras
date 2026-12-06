@@ -9,7 +9,7 @@ do profissional no celular.
   ficam no banco (gatilhos em `supabase/migrations`), então valem para qualquer tela.
 - **Login:** nome + código de 6 números (Edge Functions em `supabase/functions`). Sem número de
   WhatsApp oficial, o código aparece em **Equipe** para a Gestão repassar.
-- **Publicação:** Cloudflare Pages ligado a este repositório. Cada `git push` na `main` publica.
+- **Publicação:** GitHub Pages (https://somosaponte-boop.github.io/gestaoobras/). Cada `git push` na `main` publica pelo workflow `.github/workflows/publicar.yml`.
 
 ## Rodar localmente
 
