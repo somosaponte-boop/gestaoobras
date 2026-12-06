@@ -7,25 +7,7 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: '17.1'
   }
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "anexos": {
                   Row: {
@@ -269,14 +251,14 @@ isOneToOne: false
                   ]
                 },"pessoas": {
                   Row: {
-                    "ativo": boolean,"created_at": string,"empresa": string | null,"espaco_fixo": string | null,"especialidade": string | null,"id": string,"nome": string,"papeis": (string)[],"user_id": string | null,"vinculo": string,"whatsapp": string | null
+                    "ativo": boolean,"created_at": string,"empresa": string | null,"espaco_fixo": string | null,"especialidade": string | null,"id": string,"nome": string,"onboarding_em": string | null,"papeis": (string)[],"user_id": string | null,"vinculo": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome": string,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome": string,"onboarding_em"?: string | null,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome"?: string,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome"?: string,"onboarding_em"?: string | null,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -389,13 +371,19 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "brl":
+            "atualizar_meu_whatsapp":
+{ Args: { "p_whatsapp": string }; Returns: undefined
+                           },
+"brl":
 { Args: { "v": number }; Returns: string
                            },
 "codigos_pendentes":
 { Args: Record<PropertyKey, never>; Returns: {
               "codigo": string,"expira_em": string,"nome": string,"pessoa_id": string,"whatsapp": string
             }[]
+                           },
+"concluir_onboarding":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "conflitos_tarefa":
 { Args: { "p_data": string,"p_espaco": string,"p_fim": string,"p_ignorar"?: string,"p_ini": string,"p_periodo": string,"p_pessoa": string }; Returns: {
@@ -551,11 +539,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

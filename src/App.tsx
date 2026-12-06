@@ -3,6 +3,7 @@ import { useAuth } from './auth'
 import { useTempoReal } from './lib/dados'
 import { Carregando } from './components/ui'
 import Login from './pages/Login'
+import { Onboarding } from './components/Onboarding'
 import Agenda from './pages/Agenda'
 import Profissional from './pages/Profissional'
 import { Espacos, Painel, ProjetoDetalhe, Projetos, TarefaRota, Tarefas } from './pages/Gestao'
@@ -23,6 +24,9 @@ export default function App() {
       </div>
     )
   }
+
+  // Primeiro acesso: passo a passo de configuração antes de entrar
+  if (!eu.onboarding_em) return <Onboarding />
 
   const inicio = tem('gestao') ? '/painel' : tem('financeiro') ? '/compras' : tem('secretaria') ? '/recebimentos' : '/app'
   const so = (ok: boolean, el: React.ReactElement) => (ok ? el : <Navigate to={inicio} replace />)

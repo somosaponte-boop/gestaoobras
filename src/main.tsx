@@ -6,6 +6,9 @@ import { AuthProvider } from './auth'
 import { UIProvider } from './components/ui'
 import App from './App'
 import './index.css'
+import { capturarInstalacao } from './lib/instalar'
+
+capturarInstalacao()
 
 // Quando sai versão nova, o service worker assume e a página recarrega uma vez
 if ('serviceWorker' in navigator) {
