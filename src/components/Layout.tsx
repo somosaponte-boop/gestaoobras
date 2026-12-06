@@ -9,6 +9,7 @@ import { haQuanto, hojeExtenso, hojeISO, iniciais } from '../lib/format'
 import { PAPEIS } from '../lib/regras'
 import { useUI } from './ui'
 import { TarefaForm } from './modais'
+import { AvisosCelular } from './AvisosCelular'
 
 type Item = { to: string; label: string; icon: ReactNode; badge?: number; red?: boolean }
 
@@ -105,6 +106,7 @@ export function Avisos({ fechar, codigos = 0 }: { fechar: () => void; codigos?: 
   return (
     <div className="card notif-pop pad">
       <div className="sec-h"><h2>Avisos</h2><div className="spacer" />{lista.some((n) => !n.lida) && <button className="btn sm ghost" onClick={ac.marcarLidas}>Marcar todos como lidos</button>}</div>
+      <AvisosCelular />
       {codigos > 0 && (
         <div className="alert brand" style={{ marginBottom: 8, cursor: 'pointer' }} onClick={() => { nav('/equipe?codigos=1'); fechar() }}>
           <KeyRound size={17} /><div><b>{codigos} código(s) de acesso</b> esperando você repassar.</div>

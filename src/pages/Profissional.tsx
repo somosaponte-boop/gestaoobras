@@ -9,6 +9,7 @@ import { compraAtrasada, periodoTxt } from '../lib/regras'
 import { BotaoAcao, CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
 import { Concluir, PedirMaterial, QualChegou, Reportar, TarefaDetalhe } from '../components/modais'
 import type { Tarefa } from '../lib/supabase'
+import { AvisosCelular } from '../components/AvisosCelular'
 
 type Aba = 'hoje' | 'semana' | 'material' | 'avisos'
 
@@ -57,6 +58,7 @@ export default function Profissional() {
 
   let corpo: React.ReactNode
   if (aba === 'hoje') corpo = <>
+    <AvisosCelular compacto dispensavel />
     {eu.espaco_fixo && <div className="alert brand"><MapPin size={17} /><div>Sua lotação fixa é <b>{b.esp(eu.espaco_fixo)?.nome}</b>. A rotina diária não aparece aqui, só as demandas extras.</div></div>}
     {atrasadas.length > 0 && <><div className="sec-h" style={{ margin: '4px 0 0' }}><h2 style={{ color: 'var(--danger)' }}>Ficaram para trás</h2></div>{atrasadas.map((t) => <Card key={t.id} t={t} />)}</>}
     {deHoje.length ? deHoje.map((t) => <Card key={t.id} t={t} />) : <div className="card"><Vazio>Nenhuma tarefa para hoje.</Vazio></div>}
@@ -91,6 +93,7 @@ export default function Profissional() {
     {!pedidos.length && <div className="card"><Vazio>Você ainda não pediu material.</Vazio></div>}
   </>
   else corpo = <div className="card pad">
+    <AvisosCelular />
     <div className="sec-h"><h2>Avisos</h2><div className="spacer" />{naoLidos > 0 && <button className="btn sm ghost" onClick={ac.marcarLidas}>Marcar como lidos</button>}</div>
     {avisos.map((n) => (
       <div key={n.id} className={`notif ${n.lida ? 'lida' : ''}`} onClick={() => { const id = n.link?.match(/^\/tarefas\/(.+)$/)?.[1]; if (id) abrir(<TarefaDetalhe id={id} />) }}>

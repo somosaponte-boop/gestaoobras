@@ -24,7 +24,19 @@ export default function Login() {
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
+  const [convite, setConvite] = useState(() => new URLSearchParams(location.search).get('convite'))
+
   useEffect(() => { funcao<P[]>('listar-pessoas').then(setPessoas).catch((e) => setErro(e.message)) }, [])
+
+  // Entrada pelo link de convite: troca o link por uma sessão e tira o token da barra de endereço
+  useEffect(() => {
+    if (!convite) return
+    const url = new URL(location.href); url.searchParams.delete('convite'); history.replaceState(null, '', url)
+    funcao<{ token_hash: string }>('usar-convite', { token: convite })
+      .then(({ token_hash }) => supabase.auth.verifyOtp({ token_hash, type: 'email' }))
+      .then((r) => { if (r.error) throw new Error('Não foi possível entrar. Peça um novo link à Gestão.') })
+      .catch((e) => { setErro((e as Error).message); setConvite(null) })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const lista = useMemo(() => {
     const n = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -62,7 +74,13 @@ export default function Login() {
       </div>
 
       <div className="form">
-        {!envio ? (
+        {convite ? (
+          <div style={{ alignItems: 'center', textAlign: 'center' }}>
+            <div className="spin" style={{ width: 28, height: 28 }} />
+            <h2>Entrando…</h2>
+            <p className="muted" style={{ margin: 0 }}>Validando seu link de acesso.</p>
+          </div>
+        ) : !envio ? (
           <div>
             <div>
               <h2>Entrar</h2>

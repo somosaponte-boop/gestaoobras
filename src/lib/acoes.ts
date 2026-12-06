@@ -73,7 +73,7 @@ export function useAcoes() {
       rodar(() => {
         const q = supabase.from(tabela)
         // @ts-expect-error tabelas diferentes com o mesmo formato de chamada
-        return id != null ? q.update(d).eq('id', id) : q.insert(d)
+        return id != null ? q.update(d).eq('id', id).select() : q.insert(d).select()
       }, [tabela === 'locais_guarda' ? 'locais' : tabela, 'eu'], ok),
     remover: (tabela: 'locais_guarda' | 'projetos', id: string | number, ok = 'Removido') =>
       rodar(() => supabase.from(tabela).delete().eq('id', id), [tabela === 'locais_guarda' ? 'locais' : tabela], ok, true),

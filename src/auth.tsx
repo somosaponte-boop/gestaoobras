@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, type Pessoa } from './lib/supabase'
+import { desligarAoSair } from './lib/push'
 
 type Auth = {
   sessao: Session | null
@@ -41,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     pronto: lido && (!uid || !q.isLoading),
     tem,
     adm: tem('gestao') || tem('financeiro') || tem('secretaria'),
-    sair: async () => { await supabase.auth.signOut(); qc.clear() },
+    sair: async () => { await desligarAoSair(); await supabase.auth.signOut(); qc.clear() },
   }
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }

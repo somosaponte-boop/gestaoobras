@@ -1,5 +1,5 @@
 // Confere o código e devolve um token de sessão de uso único.
-import { admin, cors, ehUuid, emailDe, erro, hash, json } from '../_shared/comum.ts'
+import { admin, cors, ehUuid, erro, hash, json, sessaoPara } from '../_shared/comum.ts'
 
 const MAX_TENTATIVAS = 5
 
@@ -24,24 +24,7 @@ Deno.serve(async (req) => {
 
   await db.from('codigos_login').delete().eq('pessoa_id', pessoa_id)
 
-  const { data: pessoa } = await db.from('pessoas').select('id, nome, user_id, ativo, vinculo').eq('id', pessoa_id).single()
-  if (!pessoa?.ativo || pessoa.vinculo === 'externo') return erro('Pessoa sem acesso ao sistema.', 403)
-
-  const email = emailDe(pessoa_id)
-  if (!pessoa.user_id) {
-    let userId: string | undefined
-    const criado = await db.auth.admin.createUser({ email, email_confirm: true, user_metadata: { nome: pessoa.nome } })
-    userId = criado.data.user?.id
-    if (!userId) {
-      // Já existe (login anterior interrompido): procura pelo e-mail
-      const { data } = await db.auth.admin.listUsers({ perPage: 1000 })
-      userId = data.users.find((u) => u.email === email)?.id
-    }
-    if (!userId) return erro('Não foi possível criar o acesso.', 500)
-    await db.from('pessoas').update({ user_id: userId }).eq('id', pessoa_id)
-  }
-
-  const { data: link, error } = await db.auth.admin.generateLink({ type: 'magiclink', email })
-  if (error || !link.properties?.hashed_token) return erro('Não foi possível entrar agora.', 500)
-  return json({ token_hash: link.properties.hashed_token })
+  const r = await sessaoPara(db, pessoa_id)
+  if (r.erro) return erro(r.erro, r.status)
+  return json({ token_hash: r.token_hash })
 })

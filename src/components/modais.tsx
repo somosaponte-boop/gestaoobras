@@ -8,6 +8,7 @@ import { DOW, ddmm, dinheiro, haQuanto, hojeISO, iso, maisDias, primeiroNome, qu
 import { COMPRA_ABERTA, PAPEIS, PERIODOS, PRIORIDADES, VINCULOS, cultosEm, horarioValido, periodoTxt, situacao, sobrepoe, valorCompra } from '../lib/regras'
 import { Alerta, BotaoAcao, CTag, EspTag, MH, Passos, StTag, Urgente, useUI } from './ui'
 import { useQuery } from '@tanstack/react-query'
+import { Convite } from './Convite'
 
 /* ======================================================================
    Fotos
@@ -535,7 +536,7 @@ export function Reportar() {
 export function PessoaForm({ p }: { p?: Pessoa }) {
   const b = useBase()
   const ac = useAcoes()
-  const { toast } = useUI()
+  const { toast, abrir } = useUI()
   const [f, setF] = useState({
     nome: p?.nome ?? '', whatsapp: p?.whatsapp ?? '', especialidade: p?.especialidade ?? '', vinculo: p?.vinculo ?? 'interno',
     empresa: p?.empresa ?? '', espaco_fixo: p?.espaco_fixo ?? '', papeis: p?.papeis ?? ['profissional'], ativo: p?.ativo ?? true,
@@ -569,7 +570,9 @@ export function PessoaForm({ p }: { p?: Pessoa }) {
         <BotaoAcao acao={async () => {
           if (!f.nome.trim()) return toast('Informe o nome', true)
           if (!f.papeis.length) return toast('Marque ao menos uma função', true)
-          await ac.salvar('pessoas', { ...f, nome: f.nome.trim(), whatsapp: f.whatsapp || null, especialidade: f.especialidade || null, empresa: f.empresa || null, espaco_fixo: f.espaco_fixo || null }, p?.id, p ? 'Cadastro atualizado' : 'Cadastrado')
+          const salva = await ac.salvar('pessoas', { ...f, nome: f.nome.trim(), whatsapp: f.whatsapp || null, especialidade: f.especialidade || null, empresa: f.empresa || null, espaco_fixo: f.espaco_fixo || null }, p?.id, p ? 'Cadastro atualizado' : 'Cadastrado') as unknown as Pessoa[] | null
+          const nova = !p && salva?.[0]
+          if (nova && nova.vinculo !== 'externo') abrir(<Convite p={nova} />)
         }}>{p ? 'Salvar' : 'Cadastrar'}</BotaoAcao>
       </div>
     </>

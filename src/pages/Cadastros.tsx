@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addDays, startOfWeek } from 'date-fns'
-import { Box, CalendarDays, Copy, KeyRound, MessageCircle, Pencil, Plus, X } from 'lucide-react'
+import { Box, CalendarDays, Copy, KeyRound, MessageCircle, Pencil, Plus, Send, X } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useBase, useCodigosPendentes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
@@ -9,6 +9,8 @@ import { DIAS, dinheiro, hojeISO, iso } from '../lib/format'
 import { GRUPOS_RUA, PAPEIS, VINCULOS, conflitos, periodoTxt } from '../lib/regras'
 import { Alerta, BotaoAcao, Carregando, EspTag, Vazio, useUI } from '../components/ui'
 import { PessoaForm } from '../components/modais'
+import { AvisosCelular } from '../components/AvisosCelular'
+import { Convite } from '../components/Convite'
 
 function CodigosPendentes() {
   const { tem } = useAuth()
@@ -47,11 +49,12 @@ export function Equipe() {
   const lista = b.pessoas.filter((p) => p.ativo !== inativos)
   return (
     <Layout titulo="Equipe" acao={<button className="btn" onClick={() => abrir(<PessoaForm />)}><Plus size={16} />Cadastrar pessoa</button>}>
+      <AvisosCelular compacto dispensavel />
       <CodigosPendentes />
       <div className="toolbar"><div className="seg"><button className={!inativos ? 'on' : ''} onClick={() => setInativos(false)}>Ativos</button><button className={inativos ? 'on' : ''} onClick={() => setInativos(true)}>Inativos</button></div></div>
       <div className="card" style={{ overflowX: 'auto' }}>
         <table style={{ minWidth: 900 }}>
-          <thead><tr><th>Pessoa</th><th>Especialidade</th><th>Vínculo</th><th>Lotação</th><th>Esta semana (seg → dom)</th><th>Abertas</th><th /></tr></thead>
+          <thead><tr><th>Pessoa</th><th>Especialidade</th><th>Vínculo</th><th>Lotação</th><th>Esta semana (seg → dom)</th><th>Abertas</th><th>Acesso</th></tr></thead>
           <tbody>
             {lista.map((p) => {
               const abertas = b.tarefas.filter((t) => t.pessoa_id === p.id && t.status !== 'concluida').length
@@ -74,7 +77,14 @@ export function Equipe() {
                     )}
                   </td>
                   <td>{abertas || ''}</td>
-                  <td><Pencil size={14} color="var(--faint)" /></td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {p.ativo && p.vinculo !== 'externo' && (
+                      <button className="btn sm" title="Gerar link de acesso" onClick={(e) => { e.stopPropagation(); abrir(<Convite p={p} />) }}>
+                        <Send size={13} />{p.user_id ? 'Novo acesso' : 'Convidar'}
+                      </button>
+                    )}{' '}
+                    <Pencil size={14} color="var(--faint)" style={{ display: 'inline', verticalAlign: 'middle' }} />
+                  </td>
                 </tr>
               )
             })}
