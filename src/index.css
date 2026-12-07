@@ -259,8 +259,9 @@ tr.click:hover td { background: var(--surface-2); }
 .modal .mh h3 { margin: 0; font-size: 19px; }
 .modal .mb { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
 .modal .mf { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--line); flex-wrap: wrap; background: var(--surface-2); border-radius: 0 0 20px 20px; }
-.fg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.fld { display: flex; flex-direction: column; gap: 5px; }
+.fg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fld { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fld select { max-width: 100%; text-overflow: ellipsis; }
 .fld label, .lbl { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .fld input, .fld select, .fld textarea {
   border: 1px solid var(--line-2); background: var(--surface); border-radius: 10px; padding: 9px 11px; transition: border-color .15s, box-shadow .15s;
@@ -474,7 +475,7 @@ tr.click:hover td { background: var(--surface-2); }
   .top h1 { font-size: 20px; }
   .content { padding: 4px 16px 60px; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
-  .fg { grid-template-columns: 1fr; }
+  .fg { grid-template-columns: minmax(0, 1fr); }
   .today-grid { grid-template-columns: 1fr; }
   .dl { grid-template-columns: 1fr; gap: 2px 0; }
   .dl dd { margin-bottom: 8px; }
