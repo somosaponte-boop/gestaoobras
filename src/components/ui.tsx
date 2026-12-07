@@ -69,6 +69,7 @@ export function EspTag({ e }: { e?: Espaco }) {
 }
 
 export function StTag({ t }: { t: Tarefa }) {
+  if (t.cancelada_em) return <span className="tag red">Cancelada</span>
   const c = { a_agendar: 'amber', aguardando_material: 'amber', agendada: 'blue', em_execucao: 'green', concluida: '' }[t.status]
   return (
     <span className={`tag ${c}`}>

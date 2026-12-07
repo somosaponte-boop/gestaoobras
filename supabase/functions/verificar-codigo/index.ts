@@ -1,7 +1,6 @@
 // Confere o código e devolve um token de sessão de uso único.
+// A tentativa é contada no banco antes da comparação (conferir_codigo), então pedidos em paralelo não furam o limite.
 import { admin, cors, ehUuid, erro, hash, json, sessaoPara } from '../_shared/comum.ts'
-
-const MAX_TENTATIVAS = 5
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -11,20 +10,18 @@ Deno.serve(async (req) => {
   }
 
   const db = admin()
-  const { data: reg } = await db.from('codigos_login').select('*').eq('pessoa_id', pessoa_id).maybeSingle()
-  if (!reg) return erro('Peça um novo código.')
-  if (new Date(reg.expira_em) < new Date()) return erro('Código expirado. Peça um novo.')
-  if (reg.tentativas >= MAX_TENTATIVAS) return erro('Muitas tentativas. Peça um novo código.', 429)
-
-  if (reg.codigo_hash !== (await hash(pessoa_id, codigo))) {
-    await db.from('codigos_login').update({ tentativas: reg.tentativas + 1 }).eq('pessoa_id', pessoa_id)
-    const restam = MAX_TENTATIVAS - reg.tentativas - 1
+  const { data: r, error } = await db.rpc('conferir_codigo', { p_pessoa: pessoa_id, p_hash: await hash(pessoa_id, codigo) })
+  if (error) return erro('Não foi possível conferir agora. Tente de novo.', 500)
+  if (r === 'sem_codigo') return erro('Peça um novo código.')
+  if (r === 'expirado') return erro('Código expirado. Peça um novo.')
+  if (r === 'bloqueado') return erro('Muitas tentativas. Peça um novo código.', 429)
+  if (typeof r === 'string' && r.startsWith('errado:')) {
+    const restam = Number(r.slice(7))
     return erro(restam > 0 ? `Código incorreto. Restam ${restam} tentativas.` : 'Muitas tentativas. Peça um novo código.')
   }
+  if (r !== 'ok') return erro('Não foi possível conferir agora. Tente de novo.', 500)
 
-  await db.from('codigos_login').delete().eq('pessoa_id', pessoa_id)
-
-  const r = await sessaoPara(db, pessoa_id)
-  if (r.erro) return erro(r.erro, r.status)
-  return json({ token_hash: r.token_hash })
+  const s = await sessaoPara(db, pessoa_id)
+  if (s.erro) return erro(s.erro, s.status)
+  return json({ token_hash: s.token_hash })
 })

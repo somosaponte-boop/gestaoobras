@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { supabase, type Pessoa } from './lib/supabase'
+import { PESSOA_COLS, comContatos, supabase, type Pessoa } from './lib/supabase'
 import { desligarAoSair } from './lib/push'
 
 type Auth = {
@@ -29,9 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const q = useQuery({
     queryKey: ['eu', uid], enabled: !!uid,
     queryFn: async () => {
-      const { data, error } = await supabase.from('pessoas').select('*').eq('user_id', uid!).maybeSingle()
+      const { data, error } = await supabase.from('pessoas').select(PESSOA_COLS).eq('user_id', uid!).maybeSingle()
       if (error) throw error
-      return data
+      return data ? (await comContatos([data]))[0] : null
     },
   })
   const eu = q.data ?? null

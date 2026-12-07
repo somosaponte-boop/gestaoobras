@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { supabase, msgErro, type Compra, type CompraUpdate, type Tarefa, type TarefaInsert } from './supabase'
+import { PESSOA_COLS, supabase, msgErro, type Compra, type CompraUpdate, type Tarefa, type TarefaInsert } from './supabase'
 import { recarregar } from './dados'
 import { useUI } from '../components/ui'
 import { useAuth } from '../auth'
@@ -31,11 +31,15 @@ export function useAcoes() {
     return data as T
   }
 
-  async function enviarFotos(fotos: File[], ref: { tarefa_id?: string; compra_id?: string }, tipo = 'foto') {
+  async function enviarFotos(fotos: File[], ref: { tarefa_id: string; compra_id?: string }, tipo = 'foto') {
     for (const f of fotos) {
+      if (f.size > 10 * 1024 * 1024 && !f.type.startsWith('image/')) { toast('Arquivo acima de 10 MB.', true); continue }
       const blob = await reduzir(f)
-      const path = `${ref.tarefa_id ?? ref.compra_id}/${crypto.randomUUID()}.jpg`
-      const up = await supabase.storage.from('anexos').upload(path, blob, { contentType: 'image/jpeg' })
+      // Foto reduzida vira JPEG; o resto (ex.: PDF) vai como está
+      const tipoFinal = blob.type || f.type || 'application/octet-stream'
+      const ext = tipoFinal === 'image/jpeg' ? 'jpg' : (f.name.split('.').pop() ?? 'bin').toLowerCase()
+      const path = `${ref.tarefa_id}/${crypto.randomUUID()}.${ext}`
+      const up = await supabase.storage.from('anexos').upload(path, blob, { contentType: tipoFinal })
       if (up.error) { toast('Não foi possível enviar a foto.', true); continue }
       await supabase.from('anexos').insert({ ...ref, path, tipo, autor_id: eu?.id })
     }
@@ -51,6 +55,8 @@ export function useAcoes() {
       rodar(() => (id ? supabase.from('tarefas').update(d).eq('id', id).select().single() : supabase.from('tarefas').insert(d).select().single()),
         T, id ? 'Tarefa atualizada' : 'Demanda criada') as Promise<Tarefa>,
     excluirTarefa: (id: string) => rodar(() => supabase.from('tarefas').delete().eq('id', id), T, 'Tarefa excluída'),
+    cancelarTarefa: (t: Tarefa, motivo: string) =>
+      rodar(() => supabase.from('tarefas').update({ status: 'concluida', motivo_cancelamento: motivo }).eq('id', t.id), [...T, 'compras'], 'Tarefa cancelada'),
     iniciar: (t: Tarefa) => rodar(() => supabase.from('tarefas').update({ status: 'em_execucao' }).eq('id', t.id), T, 'Tarefa iniciada', true),
     concluir: async (t: Tarefa, obs: string, fotos: File[]) => {
       if (fotos.length) await enviarFotos(fotos, { tarefa_id: t.id }, 'conclusao')
@@ -72,8 +78,9 @@ export function useAcoes() {
     salvar: (tabela: 'pessoas' | 'projetos' | 'locais_guarda' | 'config' | 'cultos', d: Record<string, unknown>, id?: string | number | null, ok = 'Salvo') =>
       rodar(() => {
         const q = supabase.from(tabela)
+        const cols = tabela === 'pessoas' ? PESSOA_COLS : '*'   // WhatsApp não é legível direto
         // @ts-expect-error tabelas diferentes com o mesmo formato de chamada
-        return id != null ? q.update(d).eq('id', id).select() : q.insert(d).select()
+        return id != null ? q.update(d).eq('id', id).select(cols) : q.insert(d).select(cols)
       }, [tabela === 'locais_guarda' ? 'locais' : tabela, 'eu'], ok),
     remover: (tabela: 'locais_guarda' | 'projetos', id: string | number, ok = 'Removido') =>
       rodar(() => supabase.from(tabela).delete().eq('id', id), [tabela === 'locais_guarda' ? 'locais' : tabela], ok, true),

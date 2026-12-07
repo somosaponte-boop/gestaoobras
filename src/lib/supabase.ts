@@ -9,6 +9,16 @@ export const supabase = createClient<Database>(url, key, {
 })
 
 type Tab = Database['public']['Tables']
+
+/** Colunas de pessoas que todos podem ler (o WhatsApp vem de contatos_equipe, só para a equipe administrativa) */
+export const PESSOA_COLS = 'id,user_id,nome,especialidade,vinculo,empresa,espaco_fixo,papeis,ativo,created_at,onboarding_em'
+
+/** Junta o WhatsApp (quando a pessoa logada pode ver) aos cadastros */
+export async function comContatos<T extends { id: string }>(lista: T[]): Promise<(T & { whatsapp: string | null })[]> {
+  const { data } = await supabase.rpc('contatos_equipe')
+  const zap = new Map((data ?? []).map((c) => [c.id, c.whatsapp]))
+  return lista.map((p) => ({ ...p, whatsapp: zap.get(p.id) ?? null }))
+}
 export type Espaco = Tab['espacos']['Row']
 export type Especialidade = Tab['especialidades']['Row']
 export type Pessoa = Tab['pessoas']['Row']
@@ -41,7 +51,11 @@ export async function funcao<T>(nome: string, corpo?: unknown): Promise<T> {
 export function msgErro(e: unknown): string {
   const m = (e as { message?: string })?.message ?? String(e)
   if (m.startsWith('CONFLITO_AGENDA:')) return 'Conflito de agenda: ' + m.slice(16).trim()
-  if (/row-level security/i.test(m)) return 'Você não tem permissão para isso.'
+  if (m.startsWith('REENVIAR_CONSELHO:')) return `O valor passou do aprovado (${m.slice(18).trim()}) ou do limite. Reenvie ao conselho com o novo valor.`
+  if (m.startsWith('JUSTIFICAR_VALOR:')) return `O valor pago passou mais de 10% do aprovado (${m.slice(17).trim()}). Escreva o motivo.`
+  if (m.startsWith('TAREFA_COM_GASTO')) return 'Esta tarefa tem compra aprovada ou paga e não pode ser excluída. Use "Cancelar tarefa" para manter o registro.'
+  if (m.startsWith('Sem permissão para alterar:')) return 'Você não tem permissão para alterar esses dados do pedido.'
+  if (/row-level security|permission denied/i.test(m)) return 'Você não tem permissão para isso.'
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão. Tente de novo.'
   return m
 }

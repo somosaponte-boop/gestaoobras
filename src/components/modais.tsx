@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Box, CalendarDays, Camera, Check, Play, Route, Trash2, Users, AlertTriangle, MessageSquarePlus } from 'lucide-react'
+import { Ban, Box, CalendarDays, Camera, Check, Play, Route, Trash2, Users, AlertTriangle, MessageSquarePlus } from 'lucide-react'
 import { useBase, useHistorico } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
 import { useAuth } from '../auth'
@@ -67,6 +67,8 @@ export function TarefaDetalhe({ id }: { id: string }) {
   const s = t.pessoa_id && t.data ? situacao(b.tarefas, b.espacos, p, t.data, t, t.espaco_id, t.id) : null
   const cu = t.data ? cultosEm(b.cultos, b.eventos, t.espaco_id, t.data).filter((c) => sobrepoe(c, t)) : []
   const ativa = t.status !== 'concluida'
+  // Com compra aprovada ou paga, a tarefa não pode ser apagada (só cancelada)
+  const temGasto = cs.some((c) => c.via_conselho || c.valor_aprovado != null || ['aprovada', 'comprada', 'recebida', 'entregue'].includes(c.status))
 
   return (
     <>
@@ -82,6 +84,7 @@ export function TarefaDetalhe({ id }: { id: string }) {
         {p?.vinculo === 'externo' && (
           <Alerta tipo="amber"><b>Prestador sem acesso ao sistema.</b> A Gestão registra início e conclusão e avisa por WhatsApp{p.whatsapp ? ` (${p.whatsapp})` : ''}.</Alerta>
         )}
+        {t.cancelada_em && <Alerta tipo="red" icone={<Ban size={17} />}><b>Tarefa cancelada</b> em {quando(t.cancelada_em.slice(0, 10), false)}. Motivo: {t.motivo_cancelamento}</Alerta>}
         {cu.length > 0 && <Alerta tipo="amber" icone={<CalendarDays size={17} />}>Coincide com <b>{cu.map((c) => c.nome).join(', ')}</b> neste espaço.</Alerta>}
         <dl className="dl">
           <dt>Espaço</dt><dd>{e?.nome}</dd>
@@ -118,12 +121,39 @@ export function TarefaDetalhe({ id }: { id: string }) {
         </div>
       </div>
       <div className="mf">
-        {gestao && <BotaoAcao className="btn ghost" acao={async () => { if (confirm('Excluir esta tarefa? O histórico e os pedidos ligados a ela também são apagados.')) await ac.excluirTarefa(t.id) }}><Trash2 size={14} /></BotaoAcao>}
+        {gestao && !temGasto && <BotaoAcao className="btn ghost" title="Excluir tarefa" acao={async () => { if (confirm('Excluir esta tarefa? O histórico, as fotos e os pedidos ainda não aprovados também são apagados.')) await ac.excluirTarefa(t.id) }}><Trash2 size={14} /></BotaoAcao>}
+        {gestao && ativa && <button className="btn ghost" onClick={() => abrir(<CancelarTarefa t={t} />)}><Ban size={14} />Cancelar tarefa</button>}
         <div className="spacer" />
         {ativa && (gestao || minha) && <button className="btn" onClick={() => abrir(<PedirMaterial tarefaId={t.id} />)}><Box size={14} />Pedir material</button>}
         {ativa && (gestao || minha) && t.status === 'agendada' && <BotaoAcao className="btn" acao={() => ac.iniciar(t)}><Play size={14} />Iniciar</BotaoAcao>}
         {ativa && (gestao || (minha && t.status === 'em_execucao')) && <button className="btn" onClick={() => abrir(<Concluir id={t.id} />)}><Check size={14} />Concluir</button>}
         {ativa && gestao && <button className="btn pri" onClick={() => abrir(<TarefaForm id={t.id} />, true)}>{t.data ? 'Editar / remarcar' : 'Agendar'}</button>}
+      </div>
+    </>
+  )
+}
+
+export function CancelarTarefa({ t }: { t: Tarefa }) {
+  const b = useBase()
+  const ac = useAcoes()
+  const [motivo, setMotivo] = useState('')
+  const cs = b.comprasDa(t.id)
+  const abertos = cs.filter((c) => ['solicitada', 'conselho', 'aprovada'].includes(c.status))
+  const caminho = cs.filter((c) => c.status === 'comprada')
+  return (
+    <>
+      <MH titulo="Cancelar tarefa" sub={t.titulo} />
+      <div className="mb">
+        <div className="fld"><label>Motivo</label>
+          <textarea autoFocus value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: o conselho decidiu adiar a reforma" /></div>
+        <Alerta tipo="brand">A tarefa sai das listas, mas o histórico, as fotos e os gastos ficam registrados.
+          {abertos.length > 0 && <> {abertos.length === 1 ? 'O pedido ainda não comprado é cancelado' : `Os ${abertos.length} pedidos ainda não comprados são cancelados`}.</>}
+          {caminho.length > 0 && <> O material já comprado continua a caminho e deve ser recebido normalmente.</>}
+          {t.pessoa_id && <> {primeiroNome(b.pessoa(t.pessoa_id)?.nome)} é avisado.</>}
+        </Alerta>
+      </div>
+      <div className="mf">
+        <BotaoAcao className="btn dan" disabled={!motivo.trim()} acao={() => ac.cancelarTarefa(t, motivo.trim())}><Ban size={14} />Cancelar tarefa</BotaoAcao>
       </div>
     </>
   )
@@ -368,26 +398,50 @@ export function RegistrarCompra({ c }: { c: Compra }) {
   const b = useBase()
   const ac = useAcoes()
   const [forn, setForn] = useState('')
-  const [valor, setValor] = useState(String(valorCompra(c) || '').replace('.', ','))
+  const aprovado = Number(c.valor_aprovado ?? valorCompra(c))
+  const [valor, setValor] = useState(String(aprovado || '').replace('.', ','))
   const [prev, setPrev] = useState(iso(maisDias(new Date(), 3)))
+  const [motivo, setMotivo] = useState('')
   const [fotos, setFotos] = useState<File[]>([])
+  const limite = Number(b.config?.limite_conselho ?? 5000)
+  const pago = num(valor) ?? aprovado
+  const folga = Math.round(aprovado * 1.1 * 100) / 100
+  // Mesma regra do banco: sem conselho não passa do limite; com conselho não passa 10% do aprovado
+  const conselho = (!c.via_conselho && pago >= limite) || (c.via_conselho && pago > folga)
+  const justificar = !conselho && pago > folga
   return (
     <>
-      <MH titulo="Registrar compra" sub={c.itens} />
+      <MH titulo="Registrar compra" sub={`${c.itens} · aprovado: ${dinheiro(aprovado, true)}`} />
       <div className="mb">
         <div className="fg">
           <div className="fld full"><label>Fornecedor</label><input autoFocus value={forn} onChange={(e) => setForn(e.target.value)} placeholder="Nome da loja" /></div>
           <div className="fld"><label>Valor pago (R$)</label><input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} /></div>
           <div className="fld"><label>Previsão de chegada</label><input type="date" value={prev} onChange={(e) => setPrev(e.target.value)} /></div>
-          <CampoFotos fotos={fotos} setFotos={setFotos} texto="Nota fiscal ou comprovante (opcional)" />
+          {(conselho || justificar) && (
+            <div className="fld full"><label>Por que o valor subiu?{justificar && ' (obrigatório)'}</label>
+              <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: o fornecedor reajustou o preço; incluído frete" /></div>
+          )}
+          {!conselho && <CampoFotos fotos={fotos} setFotos={setFotos} texto="Nota fiscal ou comprovante (opcional)" />}
         </div>
-        <Alerta tipo="brand"><b>{b.pessoa(c.solicitante_id)?.nome ?? 'Quem pediu'}</b> e a Gestão passam a ver a previsão. Se a data passar sem chegada, a compra aparece como atrasada no painel.</Alerta>
+        {conselho
+          ? <Alerta tipo="amber" icone={<Users size={17} />}>{c.via_conselho
+              ? <>O conselho aprovou <b>{dinheiro(aprovado, true)}</b>. Acima de 10% disso, a compra precisa voltar ao conselho.</>
+              : <>A partir de <b>{dinheiro(limite)}</b> a compra precisa do conselho. A Secretaria é avisada para levar à próxima reunião.</>}</Alerta>
+          : justificar
+            ? <Alerta tipo="amber">O valor pago está mais de 10% acima do aprovado ({dinheiro(aprovado, true)}). O motivo fica registrado no histórico.</Alerta>
+            : <Alerta tipo="brand"><b>{b.pessoa(c.solicitante_id)?.nome ?? 'Quem pediu'}</b> e a Gestão passam a ver a previsão. Se a data passar sem chegada, a compra aparece como atrasada no painel.</Alerta>}
       </div>
       <div className="mf">
-        <BotaoAcao disabled={!prev} acao={async () => {
-          await ac.atualizarCompra(c, { status: 'comprada', fornecedor: forn.trim() || null, valor: num(valor) ?? c.valor, previsao: prev }, 'Compra registrada')
-          if (fotos.length) await ac.enviarFotos(fotos, { tarefa_id: c.tarefa_id, compra_id: c.id }, 'nota')
-        }}>Confirmar compra</BotaoAcao>
+        {conselho ? (
+          <BotaoAcao className="btn pri" acao={() => ac.atualizarCompra(c, { status: 'conselho', valor: pago, justificativa_valor: motivo.trim() || null }, 'Reenviado ao conselho')}>
+            <Users size={14} />Reenviar ao conselho
+          </BotaoAcao>
+        ) : (
+          <BotaoAcao disabled={!prev || (justificar && !motivo.trim())} acao={async () => {
+            await ac.atualizarCompra(c, { status: 'comprada', fornecedor: forn.trim() || null, valor: pago, previsao: prev, justificativa_valor: justificar ? motivo.trim() : null }, 'Compra registrada')
+            if (fotos.length) await ac.enviarFotos(fotos, { tarefa_id: c.tarefa_id, compra_id: c.id }, 'nota')
+          }}>Confirmar compra</BotaoAcao>
+        )}
       </div>
     </>
   )
@@ -572,7 +626,7 @@ export function PessoaForm({ p }: { p?: Pessoa }) {
           if (!f.papeis.length) return toast('Marque ao menos uma função', true)
           const salva = await ac.salvar('pessoas', { ...f, nome: f.nome.trim(), whatsapp: f.whatsapp || null, especialidade: f.especialidade || null, empresa: f.empresa || null, espaco_fixo: f.espaco_fixo || null }, p?.id, p ? 'Cadastro atualizado' : 'Cadastrado') as unknown as Pessoa[] | null
           const nova = !p && salva?.[0]
-          if (nova && nova.vinculo !== 'externo') abrir(<Convite p={nova} />)
+          if (nova && nova.vinculo !== 'externo') abrir(<Convite p={{ ...nova, whatsapp: f.whatsapp || null }} />)
         }}>{p ? 'Salvar' : 'Cadastrar'}</BotaoAcao>
       </div>
     </>

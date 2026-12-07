@@ -63,14 +63,14 @@ isOneToOne: true
                   ]
                 },"compras": {
                   Row: {
-                    "ata": string | null,"comprado_em": string | null,"created_at": string,"data_reuniao": string | null,"decisao_conselho": string | null,"fornecedor": string | null,"id": string,"itens": string,"local_guarda": string | null,"obs_financeiro": string | null,"previsao": string | null,"recebido_em": string | null,"recebido_por": string | null,"retirado_em": string | null,"solicitante_id": string | null,"status": string,"tarefa_id": string,"updated_at": string,"urgente": boolean,"valor": number | null,"valor_estimado": number | null,"via_conselho": boolean
+                    "ata": string | null,"comprado_em": string | null,"created_at": string,"data_reuniao": string | null,"decisao_conselho": string | null,"fornecedor": string | null,"id": string,"itens": string,"justificativa_valor": string | null,"local_guarda": string | null,"obs_financeiro": string | null,"previsao": string | null,"recebido_em": string | null,"recebido_por": string | null,"retirado_em": string | null,"solicitante_id": string | null,"status": string,"tarefa_id": string,"updated_at": string,"urgente": boolean,"valor": number | null,"valor_aprovado": number | null,"valor_estimado": number | null,"via_conselho": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ata"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"data_reuniao"?: string | null,"decisao_conselho"?: string | null,"fornecedor"?: string | null,"id"?: string,"itens": string,"local_guarda"?: string | null,"obs_financeiro"?: string | null,"previsao"?: string | null,"recebido_em"?: string | null,"recebido_por"?: string | null,"retirado_em"?: string | null,"solicitante_id"?: string | null,"status"?: string,"tarefa_id": string,"updated_at"?: string,"urgente"?: boolean,"valor"?: number | null,"valor_estimado"?: number | null,"via_conselho"?: boolean
+                    "ata"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"data_reuniao"?: string | null,"decisao_conselho"?: string | null,"fornecedor"?: string | null,"id"?: string,"itens": string,"justificativa_valor"?: string | null,"local_guarda"?: string | null,"obs_financeiro"?: string | null,"previsao"?: string | null,"recebido_em"?: string | null,"recebido_por"?: string | null,"retirado_em"?: string | null,"solicitante_id"?: string | null,"status"?: string,"tarefa_id": string,"updated_at"?: string,"urgente"?: boolean,"valor"?: number | null,"valor_aprovado"?: number | null,"valor_estimado"?: number | null,"via_conselho"?: boolean
                   }
                   Update: {
-                    "ata"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"data_reuniao"?: string | null,"decisao_conselho"?: string | null,"fornecedor"?: string | null,"id"?: string,"itens"?: string,"local_guarda"?: string | null,"obs_financeiro"?: string | null,"previsao"?: string | null,"recebido_em"?: string | null,"recebido_por"?: string | null,"retirado_em"?: string | null,"solicitante_id"?: string | null,"status"?: string,"tarefa_id"?: string,"updated_at"?: string,"urgente"?: boolean,"valor"?: number | null,"valor_estimado"?: number | null,"via_conselho"?: boolean
+                    "ata"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"data_reuniao"?: string | null,"decisao_conselho"?: string | null,"fornecedor"?: string | null,"id"?: string,"itens"?: string,"justificativa_valor"?: string | null,"local_guarda"?: string | null,"obs_financeiro"?: string | null,"previsao"?: string | null,"recebido_em"?: string | null,"recebido_por"?: string | null,"retirado_em"?: string | null,"solicitante_id"?: string | null,"status"?: string,"tarefa_id"?: string,"updated_at"?: string,"urgente"?: boolean,"valor"?: number | null,"valor_aprovado"?: number | null,"valor_estimado"?: number | null,"via_conselho"?: boolean
                   }
                   Relationships: [
                     {
@@ -323,14 +323,14 @@ isOneToOne: false
                   ]
                 },"tarefas": {
                   Row: {
-                    "concluida_em": string | null,"created_at": string,"created_by": string | null,"data": string | null,"descricao": string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa": string | null,"hora_fim": string | null,"hora_inicio": string | null,"id": string,"periodo": string,"pessoa_id": string | null,"prioridade": string,"projeto_id": string | null,"status": string,"titulo": string,"updated_at": string
+                    "cancelada_em": string | null,"concluida_em": string | null,"created_at": string,"created_by": string | null,"data": string | null,"descricao": string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa": string | null,"hora_fim": string | null,"hora_inicio": string | null,"id": string,"motivo_cancelamento": string | null,"periodo": string,"pessoa_id": string | null,"prioridade": string,"projeto_id": string | null,"status": string,"titulo": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
+                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
                   }
                   Update: {
-                    "concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id"?: string,"especialidade"?: string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
+                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id"?: string,"especialidade"?: string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -385,9 +385,17 @@ isOneToOne: false
 "concluir_onboarding":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"conferir_codigo":
+{ Args: { "p_hash": string,"p_pessoa": string }; Returns: string
+                           },
 "conflitos_tarefa":
 { Args: { "p_data": string,"p_espaco": string,"p_fim": string,"p_ignorar"?: string,"p_ini": string,"p_periodo": string,"p_pessoa": string }; Returns: {
               "espaco_id": string,"tarefa_id": string,"tipo": string,"titulo": string
+            }[]
+                           },
+"contatos_equipe":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"whatsapp": string
             }[]
                            },
 "eh_equipe_adm":

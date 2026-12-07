@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { supabase, type Compra, type Culto, type Espaco, type Especialidade, type Evento, type Historico, type Local, type Notificacao, type Pessoa, type Projeto, type Tarefa, type Config } from './supabase'
+import { PESSOA_COLS, comContatos, supabase, type Compra, type Culto, type Espaco, type Especialidade, type Evento, type Historico, type Local, type Notificacao, type Pessoa, type Projeto, type Tarefa, type Config } from './supabase'
 
 async function tudo<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p
@@ -15,7 +15,7 @@ export const useEspacos = () =>
 export const useEspecialidades = () =>
   useQuery({ queryKey: ['especialidades'], ...fixo, queryFn: () => tudo<Especialidade[]>(supabase.from('especialidades').select('*').order('ordem')) })
 export const usePessoas = () =>
-  useQuery({ queryKey: ['pessoas'], queryFn: () => tudo<Pessoa[]>(supabase.from('pessoas').select('*').order('nome')) })
+  useQuery({ queryKey: ['pessoas'], queryFn: async () => comContatos(await tudo(supabase.from('pessoas').select(PESSOA_COLS).order('nome'))) as Promise<Pessoa[]> })
 export const useConfig = () =>
   useQuery({ queryKey: ['config'], queryFn: () => tudo<Config>(supabase.from('config').select('*').eq('id', 1).single()) })
 export const useLocais = () =>

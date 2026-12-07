@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, MessageCircle, Search, ShieldCheck } from 'lucide-react'
 import { funcao, supabase } from '../lib/supabase'
 import { iniciais } from '../lib/format'
 import { Alerta } from '../components/ui'
 
 type P = { id: string; nome: string }
-type Envio = { canal: 'whatsapp' | 'gestao'; final_whatsapp: string | null; validade_min: number }
+type Envio = { canal: 'whatsapp' | 'gestao'; final_whatsapp: string | null; validade_min: number; repetido?: boolean }
 
 const ESPACOS = [
   ['Ponte Boa Viagem', '#2f6fed'], ['O Pátio', '#8b5cf6'], ['Portal BV', '#e0457b'],
@@ -26,7 +26,16 @@ export default function Login() {
 
   const [convite, setConvite] = useState(() => new URLSearchParams(location.search).get('convite'))
 
-  useEffect(() => { funcao<P[]>('listar-pessoas').then(setPessoas).catch((e) => setErro(e.message)) }, [])
+  // Busca no servidor a partir de 3 letras (a lista completa da equipe não fica pública)
+  const termo = busca.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, '').length
+  useEffect(() => {
+    if (termo < 3) { setPessoas(null); return }
+    let vivo = true
+    const t = setTimeout(() => {
+      funcao<P[]>('listar-pessoas', { q: busca }).then((r) => vivo && setPessoas(r)).catch((e) => vivo && setErro(e.message))
+    }, 250)
+    return () => { vivo = false; clearTimeout(t) }
+  }, [busca, termo])
 
   // Entrada pelo link de convite: troca o link por uma sessão e tira o token da barra de endereço
   useEffect(() => {
@@ -38,10 +47,7 @@ export default function Login() {
       .catch((e) => { setErro((e as Error).message); setConvite(null) })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lista = useMemo(() => {
-    const n = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-    return (pessoas ?? []).filter((p) => n(p.nome).includes(n(busca)))
-  }, [pessoas, busca])
+  const lista = pessoas ?? []
 
   async function pedir() {
     if (!quem) return
@@ -103,8 +109,9 @@ export default function Login() {
                   </div>
                 </div>
                 <div className="busca-nomes">
-                  {pessoas === null && <div className="empty">Carregando…</div>}
-                  {pessoas?.length === 0 && <div className="empty">Ninguém cadastrado ainda.</div>}
+                  {termo < 3 && <div className="empty">Digite pelo menos 3 letras do seu nome.</div>}
+                  {termo >= 3 && pessoas === null && <div className="empty">Procurando…</div>}
+                  {pessoas?.length === 0 && <div className="empty">Nenhum nome encontrado.</div>}
                   {lista.map((p) => (
                     <button key={p.id} className={quem?.id === p.id ? 'sel' : ''} onClick={() => { setQuem(p); setBusca('') }}>
                       <span className="avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{iniciais(p.nome)}</span>{p.nome}
@@ -128,7 +135,9 @@ export default function Login() {
             </div>
             {envio.canal === 'whatsapp'
               ? <Alerta tipo="green" icone={<MessageCircle size={17} />}>Enviamos um código de 6 números para o seu WhatsApp{envio.final_whatsapp ? <>, terminado em <b>{envio.final_whatsapp}</b></> : ''}.</Alerta>
-              : <Alerta tipo="brand" icone={<ShieldCheck size={17} />}>A Gestão recebeu seu pedido e vai te passar o código de 6 números. Ele vale por {envio.validade_min} minutos.</Alerta>}
+              : <Alerta tipo="brand" icone={<ShieldCheck size={17} />}>{envio.repetido
+                  ? <>Seu código já está com a Gestão e vale por mais {envio.validade_min} min. Peça a ela os 6 números.</>
+                  : <>A Gestão recebeu seu pedido e vai te passar o código de 6 números. Ele vale por {envio.validade_min} minutos.</>}</Alerta>}
             <div className="fld">
               <input className="codigo" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••"
                 value={codigo} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCodigo(v); if (v.length === 6) entrar(v) }} />
