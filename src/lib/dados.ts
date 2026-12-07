@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { PESSOA_COLS, comContatos, supabase, type Compra, type Culto, type Espaco, type Especialidade, type Evento, type Historico, type Local, type Notificacao, type Pessoa, type Projeto, type Tarefa, type Config } from './supabase'
+import { PESSOA_COLS, comContatos, supabase, type Compra, type Culto, type Espaco, type Especialidade, type Evento, type Historico, type Local, type Notificacao, type Pessoa, type Projeto, type Tarefa, type Config, type Plano } from './supabase'
 
 async function tudo<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
   const { data, error } = await p
@@ -28,6 +28,8 @@ export const useProjetos = () =>
   useQuery({ queryKey: ['projetos'], queryFn: () => tudo<Projeto[]>(supabase.from('projetos').select('*').order('created_at')) })
 export const useTarefas = () =>
   useQuery({ queryKey: ['tarefas'], queryFn: () => tudo<Tarefa[]>(supabase.from('tarefas').select('*').order('data', { nullsFirst: false }).limit(5000)) })
+export const usePlanos = (ativo = true) =>
+  useQuery({ queryKey: ['planos'], enabled: ativo, queryFn: () => tudo<Plano[]>(supabase.from('planos_manutencao').select('*').order('proxima')) })
 export const useCompras = () =>
   useQuery({ queryKey: ['compras'], queryFn: () => tudo<Compra[]>(supabase.from('compras').select('*').order('created_at', { ascending: false }).limit(5000)) })
 export const useNotificacoes = (pessoaId?: string) =>

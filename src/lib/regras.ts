@@ -1,7 +1,7 @@
 // Espelho no navegador das regras do banco, para mostrar conflitos ao vivo.
 // O banco continua sendo a palavra final (gatilho tarefas_antes).
 import type { Compra, Culto, Espaco, Evento, Pessoa, Tarefa } from './supabase'
-import { parse } from './format'
+import { iso, maisDias, parse, quando } from './format'
 
 export const ESTADOS = {
   a_agendar: 'A agendar',
@@ -50,6 +50,34 @@ export function periodoTxt(x: ComHorario) {
   return PERIODOS[x.periodo as keyof typeof PERIODOS] ?? x.periodo
 }
 
+type ComDatas = { data: string | null; data_fim: string | null }
+type ComEquipe = { pessoa_id: string | null; equipe: string[] }
+
+/** Último dia da tarefa (igual ao primeiro quando é de um dia só) */
+export const ultimoDia = (t: ComDatas) => t.data_fim ?? t.data
+/** A tarefa acontece nesse dia? */
+export const noDia = (t: ComDatas, d: string) => !!t.data && t.data <= d && ultimoDia(t)! >= d
+/** A tarefa cruza o intervalo [ini, fim]? */
+export const cruza = (t: ComDatas, ini: string, fim: string) => !!t.data && t.data <= fim && ultimoDia(t)! >= ini
+/** A pessoa está na tarefa (responsável ou ajudante)? */
+export const naTarefa = (t: ComEquipe, pid: string | null | undefined) => !!pid && (t.pessoa_id === pid || (t.equipe ?? []).includes(pid))
+/** Responsável primeiro, depois ajudantes */
+export const pessoasDa = (t: ComEquipe) => (t.pessoa_id ? [t.pessoa_id, ...(t.equipe ?? [])] : [...(t.equipe ?? [])])
+/** Dias da tarefa, em ISO */
+export function diasDa(t: ComDatas): string[] {
+  if (!t.data) return []
+  const out: string[] = []
+  const fim = ultimoDia(t)!
+  for (let d = parse(t.data), i = 0; iso(d) <= fim && i < 62; d = maisDias(d, 1), i++) out.push(iso(d))
+  return out
+}
+/** "Hoje", "qua, 14/01" ou "14/01 a 17/01" */
+export function datasTxt(t: ComDatas, relativo = true) {
+  if (!t.data) return 'Sem data'
+  if (!t.data_fim) return quando(t.data, relativo)
+  return `${quando(t.data, false)} a ${quando(t.data_fim, false)}`
+}
+
 export type Situacao = { duro: Tarefa[]; rua: Tarefa[]; mesmo: Tarefa[]; base: string | null }
 
 /** Situação de uma pessoa numa data, para um espaço e horário.
@@ -59,14 +87,14 @@ export type Situacao = { duro: Tarefa[]; rua: Tarefa[]; mesmo: Tarefa[]; base: s
  *  base: lotação fixa em outro espaço (bloqueia) */
 export function situacao(
   tarefas: Tarefa[], espacos: Espaco[], pessoa: Pessoa | undefined,
-  data: string | null, slot: ComHorario, espacoId: string | null, ignorar?: string | null,
+  data: string | null, slot: ComHorario, espacoId: string | null, ignorar?: string | null, dataFim?: string | null,
 ): Situacao {
   const r: Situacao = { duro: [], rua: [], mesmo: [], base: null }
   if (!pessoa || !data || !espacoId) return r
   if (pessoa.espaco_fixo && pessoa.espaco_fixo !== espacoId) r.base = pessoa.espaco_fixo
   const grupo = (id: string) => espacos.find((e) => e.id === id)?.grupo_rua
   for (const t of tarefas) {
-    if (t.id === ignorar || t.pessoa_id !== pessoa.id || t.data !== data || t.status === 'concluida') continue
+    if (t.id === ignorar || !naTarefa(t, pessoa.id) || !cruza(t, data, dataFim || data) || t.status === 'concluida') continue
     const ov = sobrepoe(t, slot)
     if (t.espaco_id === espacoId) { if (ov) r.mesmo.push(t) }
     else if (grupo(t.espaco_id) === grupo(espacoId) && !ov) r.rua.push(t)
@@ -82,9 +110,14 @@ export function conflitos(tarefas: Tarefa[], espacos: Espaco[], hoje: string): C
   const grupo = (id: string) => espacos.find((e) => e.id === id)?.grupo_rua
   const m = new Map<string, Tarefa[]>()
   for (const t of tarefas) {
-    if (!t.pessoa_id || !t.data || t.status === 'concluida' || t.data < hoje) continue
-    const k = t.pessoa_id + '|' + t.data
-    m.set(k, [...(m.get(k) ?? []), t])
+    if (!t.pessoa_id || !t.data || t.status === 'concluida' || ultimoDia(t)! < hoje) continue
+    for (const d of diasDa(t)) {
+      if (d < hoje) continue
+      for (const pid of pessoasDa(t)) {
+        const k = pid + '|' + d
+        m.set(k, [...(m.get(k) ?? []), t])
+      }
+    }
   }
   const out: Conflito[] = []
   for (const [k, ts] of m) {

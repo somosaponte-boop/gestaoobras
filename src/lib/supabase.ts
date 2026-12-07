@@ -34,6 +34,8 @@ export type Anexo = Tab['anexos']['Row']
 export type Notificacao = Tab['notificacoes']['Row']
 export type TarefaInsert = Tab['tarefas']['Insert']
 export type CompraUpdate = Tab['compras']['Update']
+export type Plano = Tab['planos_manutencao']['Row']
+export type PlanoInsert = Tab['planos_manutencao']['Insert']
 
 /** Chama uma Edge Function pública (login) e devolve o JSON ou lança a mensagem de erro em português */
 export async function funcao<T>(nome: string, corpo?: unknown): Promise<T> {

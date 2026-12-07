@@ -1,14 +1,14 @@
 import { AvisosCelular } from '../components/AvisosCelular'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Box, CalendarDays, Clock, Gavel, Pencil, Plus, Route, Users } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Box, CalendarDays, ClipboardCheck, Clock, Gavel, Pencil, Plus, Route, Undo2, Users } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useBase, type Base } from '../lib/dados'
 import { useAuth } from '../auth'
 import { dinheiro, hojeISO, primeiroNome, quando } from '../lib/format'
-import { COMPRA_ABERTA, ESTADOS, ORDEM_ESTADOS, compraAtrasada, conflitos, periodoTxt, valorCompra } from '../lib/regras'
+import { COMPRA_ABERTA, ESTADOS, ORDEM_ESTADOS, compraAtrasada, conflitos, datasTxt, noDia, periodoTxt, pessoasDa, ultimoDia, valorCompra } from '../lib/regras'
 import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
-import { ProjetoForm, TarefaDetalhe, TarefaForm } from '../components/modais'
+import { Conferir, ProjetoForm, TarefaDetalhe, TarefaForm } from '../components/modais'
 import type { Projeto, Tarefa } from '../lib/supabase'
 
 export function progresso(b: Base, pid: string) {
@@ -16,8 +16,10 @@ export function progresso(b: Base, pid: string) {
   const feitas = ts.filter((t) => t.status === 'concluida').length
   return { ts, feitas, pct: ts.length ? Math.round((feitas / ts.length) * 100) : 0 }
 }
+/** Material comprado + mão de obra paga */
 export const gasto = (b: Base, pid: string) =>
   b.compras.filter((c) => b.tarefa(c.tarefa_id)?.projeto_id === pid && ['comprada', 'recebida', 'entregue'].includes(c.status)).reduce((a, c) => a + valorCompra(c), 0)
+  + b.tarefas.filter((t) => t.projeto_id === pid && t.servico_pago_em).reduce((a, t) => a + Number(t.valor_servico ?? 0), 0)
 
 /* ====================================================================== */
 export function Painel() {
@@ -27,13 +29,14 @@ export function Painel() {
   if (b.carregando) return <Layout titulo="Painel"><Carregando /></Layout>
   const hoje = hojeISO()
   const conf = conflitos(b.tarefas, b.espacos, hoje)
-  const deHoje = b.tarefas.filter((t) => t.data === hoje)
+  const deHoje = b.tarefas.filter((t) => noDia(t, hoje))
   const exec = b.tarefas.filter((t) => t.status === 'em_execucao')
   const mat = b.tarefas.filter((t) => t.status === 'aguardando_material')
   const abertas = b.compras.filter((c) => COMPRA_ABERTA.includes(c.status))
   const prontas = b.tarefas.filter((t) => t.status === 'a_agendar')
   const atrasadas = b.compras.filter((c) => compraAtrasada(c, hoje))
-  const vencidas = b.tarefas.filter((t) => t.data && t.data < hoje && t.status !== 'concluida')
+  const vencidas = b.tarefas.filter((t) => t.data && ultimoDia(t)! < hoje && t.status !== 'concluida')
+  const aConferir = b.tarefas.filter((t) => t.status === 'concluida' && !t.cancelada_em && t.exige_conferencia && !t.conferida_em)
   const det = (id: string) => abrir(<TarefaDetalhe id={id} />)
   const form = (id: string) => abrir(<TarefaForm id={id} />, true)
 
@@ -50,11 +53,17 @@ export function Painel() {
         btn: <button className="btn sm dan" onClick={() => form(ultima.id)}>Resolver</button>,
       }
     }),
+    ...aConferir.map((t) => ({
+      k: 'f' + t.id, cls: 'blue', ic: <ClipboardCheck size={17} />, h: <>Conferir serviço: <b>{t.titulo}</b></>,
+      s: `${b.esp(t.espaco_id)?.curto} · ${pessoasDa(t).map((x) => primeiroNome(b.pessoa(x)?.nome)).join(', ')}${t.valor_servico != null ? ' · ' + dinheiro(Number(t.valor_servico)) + ' a liberar' : ''}`,
+      btn: <button className="btn sm pri" onClick={() => abrir(<Conferir t={t} />)}>Conferir</button>,
+    })),
     ...prontas.map((t) => {
       const lib = b.comprasDa(t.id).some((c) => ['recebida', 'entregue'].includes(c.status))
+      const devolvida = !!t.pessoa_id
       return {
-        k: 't' + t.id, cls: lib ? 'green' : 'amber', ic: lib ? <Box size={17} /> : <CalendarDays size={17} />,
-        h: <><b>{t.titulo}</b> {lib ? 'pode ser agendada: o material chegou' : 'ainda sem data e profissional'}</>,
+        k: 't' + t.id, cls: lib ? 'green' : 'amber', ic: lib ? <Box size={17} /> : devolvida ? <Undo2 size={17} /> : <CalendarDays size={17} />,
+        h: <><b>{t.titulo}</b> {lib ? 'pode ser agendada: o material chegou' : devolvida ? `precisa de nova data (${primeiroNome(b.pessoa(t.pessoa_id)?.nome)})` : t.plano_id ? 'preventiva sem profissional' : 'ainda sem data e profissional'}</>,
         s: `${b.esp(t.espaco_id)?.curto} · ${b.especialidade(t.especialidade)} · ${t.projeto_id ? b.projeto(t.projeto_id)?.nome : 'Avulsa'}`,
         btn: <button className="btn sm pri" onClick={() => form(t.id)}>Agendar</button>,
       }
@@ -71,7 +80,7 @@ export function Painel() {
     })),
     ...vencidas.map((t) => ({
       k: 'v' + t.id, cls: 'amber', ic: <AlertTriangle size={17} />, h: <>Tarefa vencida: <b>{t.titulo}</b></>,
-      s: `Era para ${quando(t.data, false)} · ${b.esp(t.espaco_id)?.curto}`,
+      s: `Era para ${datasTxt(t, false)} · ${b.esp(t.espaco_id)?.curto}`,
       btn: <button className="btn sm" onClick={() => form(t.id)}>Remarcar</button>,
     })),
   ]
@@ -104,12 +113,12 @@ export function Painel() {
           <div className="sec-h"><h2>Quem está onde hoje</h2></div>
           <div className="today-grid">
             {b.espacos.map((e) => {
-              const ts = deHoje.filter((t) => t.espaco_id === e.id && t.pessoa_id)
+              const ts = deHoje.filter((t) => t.espaco_id === e.id && t.pessoa_id && t.status !== 'concluida')
               const fixos = b.pessoas.filter((p) => p.ativo && p.espaco_fixo === e.id)
               return (
                 <div className="today-esp" key={e.id} style={{ '--c': e.cor } as React.CSSProperties}>
                   <h4>{e.curto}</h4>
-                  {ts.map((t) => <div className="p" key={t.id} style={{ cursor: 'pointer' }} onClick={() => det(t.id)}><span>{primeiroNome(b.pessoa(t.pessoa_id)?.nome)}</span><span className="muted">{b.especialidade(t.especialidade)}</span></div>)}
+                  {ts.map((t) => <div className="p" key={t.id} style={{ cursor: 'pointer' }} onClick={() => det(t.id)}><span>{pessoasDa(t).map((x) => primeiroNome(b.pessoa(x)?.nome)).join(', ')}</span><span className="muted">{b.especialidade(t.especialidade)}</span></div>)}
                   {fixos.map((p) => <div className="p" key={p.id}><span>{primeiroNome(p.nome)}</span><span className="muted">fixa</span></div>)}
                   {!ts.length && !fixos.length && <div className="small faint">ninguém escalado</div>}
                 </div>
@@ -155,7 +164,8 @@ export function KCard({ t, b, conf }: { t: Tarefa; b: Base; conf?: boolean }) {
       <div className="row"><EspTag e={b.esp(t.espaco_id)} /><Urgente t={t} />{conf && <span className="tag red">Conflito</span>}</div>
       <div className="t">{t.titulo}</div>
       <div className="m">{t.projeto_id ? b.projeto(t.projeto_id)?.nome : 'Avulsa'} · {b.especialidade(t.especialidade)}</div>
-      <div className="row m"><Users size={13} />{p ? p.nome : <span style={{ color: 'var(--warn)' }}>Sem profissional</span>}<span className="spacer" />{t.data && `${quando(t.data)} · ${periodoTxt(t)}`}</div>
+      <div className="row m"><Users size={13} />{p ? p.nome + (t.equipe.length ? ` +${t.equipe.length}` : '') : <span style={{ color: 'var(--warn)' }}>Sem profissional</span>}<span className="spacer" />{t.data && `${datasTxt(t)} · ${periodoTxt(t)}`}</div>
+      {t.status === 'concluida' && !t.cancelada_em && t.exige_conferencia && !t.conferida_em && <div className="row m" style={{ color: 'var(--warn)' }}><ClipboardCheck size={13} />Falta conferir</div>}
       {cs.map((c) => <div className="row m" key={c.id}><Box size={13} /><span className="grow ellipsis">{c.itens}</span><CTag c={c} /></div>)}
     </div>
   )
@@ -271,7 +281,7 @@ export function ProjetoDetalhe() {
         <div className="prog" style={{ '--c': e?.cor } as React.CSSProperties}><i style={{ width: g.pct + '%' }} /></div>
         <div className="stats">
           <div><b>{g.pct}%</b>concluído</div><div><b>{g.feitas}/{g.ts.length}</b>tarefas</div>
-          <div><b>{dinheiro(gasto(b, p.id))}</b>gasto em material</div><div><b>{p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</b>orçamento</div>
+          <div><b>{dinheiro(gasto(b, p.id))}</b>gasto (material + mão de obra)</div><div><b>{p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</b>orçamento</div>
           <div><b>{p.prazo ? quando(p.prazo, false) : '—'}</b>prazo final</div>
         </div>
       </div>
@@ -282,7 +292,7 @@ export function ProjetoDetalhe() {
             {ordenadas.map((t) => (
               <tr className="click" key={t.id} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
                 <td><b>{t.titulo}</b><div className="small muted">{b.especialidade(t.especialidade)} · {b.pessoa(t.pessoa_id)?.nome ?? 'sem profissional'}</div></td>
-                <td className="small">{t.data ? <>{quando(t.data)}<br /><span className="muted">{periodoTxt(t)}</span></> : '—'}</td>
+                <td className="small">{t.data ? <>{datasTxt(t)}<br /><span className="muted">{periodoTxt(t)}</span></> : '—'}</td>
                 <td><StTag t={t} /></td>
               </tr>
             ))}
@@ -319,7 +329,7 @@ export function Espacos() {
         {b.espacos.map((e) => {
           const abertas = b.tarefas.filter((t) => t.espaco_id === e.id && t.status !== 'concluida')
           const ps = b.projetos.filter((p) => p.espaco_id === e.id && p.status !== 'concluido')
-          const aqui = [...new Set(b.tarefas.filter((t) => t.espaco_id === e.id && t.data === hoje && t.pessoa_id).map((t) => primeiroNome(b.pessoa(t.pessoa_id)?.nome)))]
+          const aqui = [...new Set(b.tarefas.filter((t) => t.espaco_id === e.id && noDia(t, hoje) && t.status !== 'concluida').flatMap(pessoasDa).map((x) => primeiroNome(b.pessoa(x)?.nome)))]
           const fixos = b.pessoas.filter((p) => p.ativo && p.espaco_fixo === e.id)
           return (
             <div className="card proj" key={e.id} style={{ '--c': e.cor, cursor: 'default' } as React.CSSProperties}>

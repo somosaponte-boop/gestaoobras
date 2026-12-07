@@ -275,6 +275,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"planos_manutencao": {
+                  Row: {
+                    "antecedencia_dias": number,"ativo": boolean,"created_at": string,"descricao": string | null,"espaco_id": string,"especialidade": string,"exige_conferencia": boolean,"id": string,"intervalo_meses": number,"periodo": string,"pessoa_id": string | null,"proxima": string,"titulo": string,"ultima_gerada": string | null,"valor_servico": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "antecedencia_dias"?: number,"ativo"?: boolean,"created_at"?: string,"descricao"?: string | null,"espaco_id": string,"especialidade": string,"exige_conferencia"?: boolean,"id"?: string,"intervalo_meses": number,"periodo"?: string,"pessoa_id"?: string | null,"proxima": string,"titulo": string,"ultima_gerada"?: string | null,"valor_servico"?: number | null
+                  }
+                  Update: {
+                    "antecedencia_dias"?: number,"ativo"?: boolean,"created_at"?: string,"descricao"?: string | null,"espaco_id"?: string,"especialidade"?: string,"exige_conferencia"?: boolean,"id"?: string,"intervalo_meses"?: number,"periodo"?: string,"pessoa_id"?: string | null,"proxima"?: string,"titulo"?: string,"ultima_gerada"?: string | null,"valor_servico"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "planos_manutencao_espaco_id_fkey"
+      columns: ["espaco_id"]
+isOneToOne: false
+      referencedRelation: "espacos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "planos_manutencao_especialidade_fkey"
+      columns: ["especialidade"]
+isOneToOne: false
+      referencedRelation: "especialidades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "planos_manutencao_pessoa_id_fkey"
+      columns: ["pessoa_id"]
+isOneToOne: false
+      referencedRelation: "pessoas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"projetos": {
                   Row: {
                     "created_at": string,"descricao": string | null,"espaco_id": string,"id": string,"nome": string,"orcamento": number | null,"prazo": string | null,"responsavel_id": string | null,"status": string
@@ -323,17 +355,23 @@ isOneToOne: false
                   ]
                 },"tarefas": {
                   Row: {
-                    "cancelada_em": string | null,"concluida_em": string | null,"created_at": string,"created_by": string | null,"data": string | null,"descricao": string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa": string | null,"hora_fim": string | null,"hora_inicio": string | null,"id": string,"motivo_cancelamento": string | null,"periodo": string,"pessoa_id": string | null,"prioridade": string,"projeto_id": string | null,"status": string,"titulo": string,"updated_at": string
+                    "cancelada_em": string | null,"concluida_em": string | null,"conferida_em": string | null,"conferida_por": string | null,"created_at": string,"created_by": string | null,"data": string | null,"data_fim": string | null,"descricao": string | null,"equipe": (string)[],"espaco_id": string,"especialidade": string,"excecao_justificativa": string | null,"exige_conferencia": boolean,"hora_fim": string | null,"hora_inicio": string | null,"id": string,"motivo_cancelamento": string | null,"periodo": string,"pessoa_id": string | null,"plano_id": string | null,"prioridade": string,"projeto_id": string | null,"servico_pago_em": string | null,"servico_pago_por": string | null,"status": string,"titulo": string,"updated_at": string,"valor_servico": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id": string,"especialidade": string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string
+                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"conferida_em"?: string | null,"conferida_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"data_fim"?: string | null,"descricao"?: string | null,"equipe"?: (string)[],"espaco_id": string,"especialidade": string,"excecao_justificativa"?: string | null,"exige_conferencia"?: boolean,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"plano_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"servico_pago_em"?: string | null,"servico_pago_por"?: string | null,"status"?: string,"titulo": string,"updated_at"?: string,"valor_servico"?: number | null
                   }
                   Update: {
-                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"descricao"?: string | null,"espaco_id"?: string,"especialidade"?: string,"excecao_justificativa"?: string | null,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string
+                    "cancelada_em"?: string | null,"concluida_em"?: string | null,"conferida_em"?: string | null,"conferida_por"?: string | null,"created_at"?: string,"created_by"?: string | null,"data"?: string | null,"data_fim"?: string | null,"descricao"?: string | null,"equipe"?: (string)[],"espaco_id"?: string,"especialidade"?: string,"excecao_justificativa"?: string | null,"exige_conferencia"?: boolean,"hora_fim"?: string | null,"hora_inicio"?: string | null,"id"?: string,"motivo_cancelamento"?: string | null,"periodo"?: string,"pessoa_id"?: string | null,"plano_id"?: string | null,"prioridade"?: string,"projeto_id"?: string | null,"servico_pago_em"?: string | null,"servico_pago_por"?: string | null,"status"?: string,"titulo"?: string,"updated_at"?: string,"valor_servico"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "tarefas_conferida_por_fkey"
+      columns: ["conferida_por"]
+isOneToOne: false
+      referencedRelation: "pessoas"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "tarefas_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -358,10 +396,22 @@ isOneToOne: false
       referencedRelation: "pessoas"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "tarefas_plano_id_fkey"
+      columns: ["plano_id"]
+isOneToOne: false
+      referencedRelation: "planos_manutencao"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "tarefas_projeto_id_fkey"
       columns: ["projeto_id"]
 isOneToOne: false
       referencedRelation: "projetos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tarefas_servico_pago_por_fkey"
+      columns: ["servico_pago_por"]
+isOneToOne: false
+      referencedRelation: "pessoas"
       referencedColumns: ["id"]
     }
                   ]
@@ -388,8 +438,11 @@ isOneToOne: false
 "conferir_codigo":
 { Args: { "p_hash": string,"p_pessoa": string }; Returns: string
                            },
+"conferir_tarefa":
+{ Args: { "p_obs"?: string,"p_ok": boolean,"p_tarefa": string }; Returns: undefined
+                           },
 "conflitos_tarefa":
-{ Args: { "p_data": string,"p_espaco": string,"p_fim": string,"p_ignorar"?: string,"p_ini": string,"p_periodo": string,"p_pessoa": string }; Returns: {
+{ Args: { "p_data": string,"p_data_fim": string,"p_espaco": string,"p_fim": string,"p_ignorar"?: string,"p_ini": string,"p_periodo": string,"p_pessoa": string }; Returns: {
               "espaco_id": string,"tarefa_id": string,"tipo": string,"titulo": string
             }[]
                            },
@@ -404,11 +457,17 @@ isOneToOne: false
 "faixa":
 { Args: { "fim": string,"ini": string,"per": string }; Returns: unknown
                            },
+"gerar_preventivas":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "minha_pessoa":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "modo_sistema":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"nao_consegui":
+{ Args: { "p_motivo": string,"p_tarefa": string }; Returns: undefined
                            },
 "nome_autor":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -418,6 +477,9 @@ isOneToOne: false
                            },
 "notificar_pessoa":
 { Args: { "link"?: string,"p": string,"texto": string }; Returns: undefined
+                           },
+"pagar_servico":
+{ Args: { "p_tarefa": string }; Returns: undefined
                            },
 "periodo_txt":
 { Args: { "fim": string,"ini": string,"per": string }; Returns: string

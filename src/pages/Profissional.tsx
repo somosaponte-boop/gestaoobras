@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Bell, Box, CalendarDays, Check, Home, LayoutDashboard, LogOut, MapPin, Play, Plus } from 'lucide-react'
+import { AlertTriangle, Bell, Box, CalendarDays, Check, Home, LayoutDashboard, LogOut, MapPin, Play, Plus, Undo2 } from 'lucide-react'
 import { useAuth } from '../auth'
 import { useBase, useNotificacoes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
 import { haQuanto, hojeExtenso, hojeISO, primeiroNome, quando } from '../lib/format'
-import { compraAtrasada, periodoTxt } from '../lib/regras'
-import { BotaoAcao, CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
-import { Concluir, PedirMaterial, QualChegou, Reportar, TarefaDetalhe } from '../components/modais'
+import { compraAtrasada, datasTxt, naTarefa, noDia, periodoTxt, ultimoDia } from '../lib/regras'
+import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
+import { Concluir, Iniciar, NaoConsegui, PedirMaterial, QualChegou, Reportar, TarefaDetalhe } from '../components/modais'
 import type { Tarefa } from '../lib/supabase'
 import { AvisosCelular } from '../components/AvisosCelular'
 
@@ -23,9 +23,9 @@ export default function Profissional() {
   const avisos = useNotificacoes(eu?.id).data ?? []
   if (!eu || b.carregando) return <Carregando />
   const hoje = hojeISO()
-  const minhas = b.tarefas.filter((t) => t.pessoa_id === eu.id)
-  const deHoje = minhas.filter((t) => t.data === hoje || (t.status === 'em_execucao'))
-  const atrasadas = minhas.filter((t) => t.data && t.data < hoje && !['concluida', 'em_execucao'].includes(t.status))
+  const minhas = b.tarefas.filter((t) => naTarefa(t, eu.id))
+  const deHoje = minhas.filter((t) => (noDia(t, hoje) && t.status !== 'concluida') || t.status === 'em_execucao')
+  const atrasadas = minhas.filter((t) => t.data && ultimoDia(t)! < hoje && !['concluida', 'em_execucao'].includes(t.status))
   const prox = minhas.filter((t) => t.data && t.data > hoje && t.status !== 'concluida').sort((a, c) => a.data!.localeCompare(c.data!))
   const espera = minhas.filter((t) => t.status === 'aguardando_material' && !deHoje.includes(t))
   const semData = minhas.filter((t) => !t.data && t.status !== 'concluida' && t.status !== 'aguardando_material')
@@ -40,16 +40,18 @@ export default function Profissional() {
       <div className="task-m" style={{ '--c': e?.cor } as React.CSSProperties}>
         <div className="row" onClick={() => abrir(<TarefaDetalhe id={t.id} />)} style={{ cursor: 'pointer' }}><EspTag e={e} /><Urgente t={t} /><span className="spacer" /><StTag t={t} /></div>
         <h4 onClick={() => abrir(<TarefaDetalhe id={t.id} />)} style={{ cursor: 'pointer' }}>{t.titulo}</h4>
-        <div className="small muted">{e?.nome} · {t.data && t.data !== hoje ? quando(t.data) + ' · ' : ''}{periodoTxt(t)}{t.projeto_id && ' · ' + b.projeto(t.projeto_id)?.nome}</div>
+        <div className="small muted">{e?.nome} · {t.data && (t.data !== hoje || t.data_fim) ? datasTxt(t) + ' · ' : ''}{periodoTxt(t)}{t.projeto_id && ' · ' + b.projeto(t.projeto_id)?.nome}</div>
+        {(t.equipe.length > 0 || t.pessoa_id !== eu.id) && <div className="small"><b>Equipe:</b> {[t.pessoa_id, ...t.equipe].map((x) => primeiroNome(b.pessoa(x)?.nome) + (x === t.pessoa_id ? ' (responsável)' : '')).join(', ')}</div>}
         {t.descricao && <div className="small" style={{ whiteSpace: 'pre-wrap' }}>{t.descricao}</div>}
         {cs.map((c) => (
           <div className="row small" key={c.id}><Box size={13} /><span className="grow">{c.itens}{c.status === 'recebida' && <span className="muted"> · buscar em {c.local_guarda}</span>}</span><CTag c={c} /></div>
         ))}
         {t.status !== 'concluida' && (
           <div className="acts">
-            {t.status === 'agendada' && <BotaoAcao className="btn pri" acao={() => ac.iniciar(t)}><Play size={15} />Iniciar</BotaoAcao>}
+            {t.status === 'agendada' && <button className="btn pri" onClick={() => abrir(<Iniciar t={t} />)}><Play size={15} />Iniciar</button>}
             {t.status === 'em_execucao' && <button className="btn ok" onClick={() => abrir(<Concluir id={t.id} />)}><Check size={15} />Concluir</button>}
             <button className="btn" onClick={() => abrir(<PedirMaterial tarefaId={t.id} />)}><Box size={15} />Pedir material</button>
+            {!!t.data && <button className="btn ghost" onClick={() => abrir(<NaoConsegui t={t} />)}><Undo2 size={15} />Não consegui</button>}
           </div>
         )}
       </div>
@@ -68,7 +70,7 @@ export default function Profissional() {
   else if (aba === 'semana') corpo = prox.length
     ? prox.map((t) => (
       <div key={t.id} className="task-m" style={{ '--c': b.esp(t.espaco_id)?.cor, cursor: 'pointer' } as React.CSSProperties} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
-        <div className="row"><b>{quando(t.data)}</b><span className="small muted">{periodoTxt(t)}</span><span className="spacer" /><EspTag e={b.esp(t.espaco_id)} /></div>
+        <div className="row"><b>{datasTxt(t)}</b><span className="small muted">{periodoTxt(t)}</span><span className="spacer" /><EspTag e={b.esp(t.espaco_id)} /></div>
         <div>{t.titulo}</div>
         {t.status === 'aguardando_material' && <div className="small" style={{ color: 'var(--warn)' }}>Aguardando material</div>}
       </div>))

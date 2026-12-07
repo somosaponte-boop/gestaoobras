@@ -4,8 +4,8 @@ import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useBase } from '../lib/dados'
 import { useAuth } from '../auth'
-import { DOW, ddmm, hojeISO, iso, primeiroNome } from '../lib/format'
-import { VINCULOS, conflitos, cultosEm, periodoTxt } from '../lib/regras'
+import { DOW, ddmm, hojeISO, iso, parse, primeiroNome } from '../lib/format'
+import { VINCULOS, conflitos, cultosEm, naTarefa, noDia, periodoTxt } from '../lib/regras'
 import { Carregando, Vazio, useUI } from '../components/ui'
 import { TarefaDetalhe, TarefaForm, type Pre } from '../components/modais'
 import type { Tarefa } from '../lib/supabase'
@@ -30,13 +30,14 @@ export default function Agenda() {
   const novo = (pre: Pre) => podeEditar && abrir(<TarefaForm pre={pre} />, true)
 
   const cultosDoDia = (d: string) => [...new Set(b.espacos.filter((e) => cultosEm(b.cultos, b.eventos, e.id, d).length).map((e) => e.curto))]
-  const chip = (t: Tarefa) => {
+  const chip = (t: Tarefa, pid?: string) => {
     const e = b.esp(t.espaco_id)
+    const quem = primeiroNome(b.pessoa(t.pessoa_id)?.nome) + (t.equipe.length ? ` +${t.equipe.length}` : '')
     return (
       <button key={t.id} className={`chip ${t.status === 'concluida' ? 'done' : ''} ${t.status === 'aguardando_material' ? 'wait' : ''}`} style={{ '--c': e?.cor } as React.CSSProperties}
         onClick={(ev) => { ev.stopPropagation(); abrir(<TarefaDetalhe id={t.id} />) }}>
         {t.titulo}
-        <small>{modo === 'prof' ? e?.curto : primeiroNome(b.pessoa(t.pessoa_id)?.nome) || 'sem profissional'} · {periodoTxt(t)}{t.status === 'aguardando_material' ? ' · sem material' : ''}</small>
+        <small>{modo === 'prof' ? e?.curto + (pid && t.pessoa_id !== pid ? ' · ajudando' : '') : (t.pessoa_id ? quem : 'sem profissional')} · {periodoTxt(t)}{t.data_fim ? ' · até ' + ddmm(parse(t.data_fim)) : ''}{t.status === 'aguardando_material' ? ' · sem material' : ''}</small>
       </button>
     )
   }
@@ -48,7 +49,7 @@ export default function Agenda() {
     grupos.set(k, [...(grupos.get(k) ?? []), p])
   }
   const ruaOk = (pid: string, d: string) => {
-    const ts = b.tarefas.filter((t) => t.pessoa_id === pid && t.data === d && t.status !== 'concluida')
+    const ts = b.tarefas.filter((t) => naTarefa(t, pid) && noDia(t, d) && t.status !== 'concluida')
     return new Set(ts.map((t) => t.espaco_id)).size > 1 && !confSet.has(pid + '|' + d)
   }
 
@@ -87,13 +88,13 @@ export default function Agenda() {
                   <div className="who">{p.nome}<small>{p.espaco_fixo ? 'Fixa · ' + b.esp(p.espaco_fixo)?.curto : p.vinculo === 'interno' ? 'Volante' : VINCULOS[p.vinculo as keyof typeof VINCULOS]}</small></div>
                   {dias.map((d) => {
                     const di = iso(d)
-                    const ts = b.tarefas.filter((t) => t.pessoa_id === p.id && t.data === di && (!fEsp || t.espaco_id === fEsp))
+                    const ts = b.tarefas.filter((t) => naTarefa(t, p.id) && noDia(t, di) && (!fEsp || t.espaco_id === fEsp))
                     const conf = confSet.has(p.id + '|' + di), rua = !conf && ruaOk(p.id, di)
                     return (
                       <div key={di} className={`cell ${podeEditar ? 'click' : ''} ${di === hoje ? 'today' : ''} ${conf ? 'conf' : ''} ${rua ? 'rua' : ''}`}
                         title={conf ? 'Conflito: endereços diferentes ou mesmo horário' : rua ? 'Dois espaços na mesma rua, em horários diferentes: permitido' : ''}
                         onClick={() => novo({ pessoa_id: p.id, data: di, especialidade: p.especialidade ?? undefined, espaco_id: p.espaco_fixo ?? (fEsp || undefined) })}>
-                        {ts.map(chip)}
+                        {ts.map((t) => chip(t, p.id))}
                         {!ts.length && p.espaco_fixo && d.getDay() !== 0 && <div className="base">Rotina · {b.esp(p.espaco_fixo)?.curto}</div>}
                       </div>
                     )
@@ -108,12 +109,12 @@ export default function Agenda() {
               <div className="who"><span className="esp" style={{ '--c': e.cor, alignSelf: 'flex-start' } as React.CSSProperties}>{e.curto}</span><small>{e.bairro}</small></div>
               {dias.map((d) => {
                 const di = iso(d)
-                const ts = b.tarefas.filter((t) => t.espaco_id === e.id && t.data === di)
+                const ts = b.tarefas.filter((t) => t.espaco_id === e.id && noDia(t, di))
                 const cu = cultosEm(b.cultos, b.eventos, e.id, di)
                 return (
                   <div key={di} className={`cell ${podeEditar ? 'click' : ''} ${cu.length ? 'culto' : ''} ${di === hoje ? 'today' : ''}`} onClick={() => novo({ data: di, espaco_id: e.id })}>
                     {cu.map((c, i) => <div key={i} className="base culto">{c.nome} · {periodoTxt(c).toLowerCase()}</div>)}
-                    {ts.map(chip)}
+                    {ts.map((t) => chip(t))}
                   </div>
                 )
               })}

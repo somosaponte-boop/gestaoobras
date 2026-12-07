@@ -7,7 +7,9 @@ import { Onboarding } from './components/Onboarding'
 import Agenda from './pages/Agenda'
 import Profissional from './pages/Profissional'
 import { Espacos, Painel, ProjetoDetalhe, Projetos, TarefaRota, Tarefas } from './pages/Gestao'
-import { Compras, Conselho, Recebimentos } from './pages/Material'
+import { Compras, Conselho, Pauta, Recebimentos } from './pages/Material'
+import Preventivas from './pages/Preventivas'
+import Relatorios from './pages/Relatorios'
 import { Config, Equipe } from './pages/Cadastros'
 
 export default function App() {
@@ -45,6 +47,9 @@ export default function App() {
       <Route path="/compras" element={so(adm, <Compras />)} />
       <Route path="/recebimentos" element={so(g || s, <Recebimentos />)} />
       <Route path="/conselho" element={so(g || s, <Conselho />)} />
+      <Route path="/conselho/pauta" element={so(g || s, <Pauta />)} />
+      <Route path="/preventivas" element={so(g, <Preventivas />)} />
+      <Route path="/relatorios" element={so(g || f, <Relatorios />)} />
       <Route path="/equipe" element={so(g, <Equipe />)} />
       <Route path="/espacos" element={so(g, <Espacos />)} />
       <Route path="/config" element={so(g, <Config />)} />

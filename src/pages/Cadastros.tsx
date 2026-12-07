@@ -6,7 +6,7 @@ import { useBase, useCodigosPendentes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
 import { useAuth } from '../auth'
 import { DIAS, dinheiro, hojeISO, iso } from '../lib/format'
-import { GRUPOS_RUA, PAPEIS, VINCULOS, conflitos, periodoTxt } from '../lib/regras'
+import { GRUPOS_RUA, PAPEIS, VINCULOS, conflitos, periodoTxt, naTarefa, noDia } from '../lib/regras'
 import { Alerta, BotaoAcao, Carregando, EspTag, Vazio, useUI } from '../components/ui'
 import { PessoaForm } from '../components/modais'
 import { AvisosCelular } from '../components/AvisosCelular'
@@ -57,7 +57,7 @@ export function Equipe() {
           <thead><tr><th>Pessoa</th><th>Especialidade</th><th>Vínculo</th><th>Lotação</th><th>Esta semana (seg → dom)</th><th>Abertas</th><th>Acesso</th></tr></thead>
           <tbody>
             {lista.map((p) => {
-              const abertas = b.tarefas.filter((t) => t.pessoa_id === p.id && t.status !== 'concluida').length
+              const abertas = b.tarefas.filter((t) => naTarefa(t, p.id) && t.status !== 'concluida').length
               const adm = p.papeis.filter((x) => x !== 'profissional')
               return (
                 <tr key={p.id} className="click" onClick={() => abrir(<PessoaForm p={p} />)}>
@@ -69,7 +69,7 @@ export function Equipe() {
                     {p.papeis.includes('profissional') && (
                       <div className="week-dots">
                         {dias.map((d, i) => {
-                          const es = [...new Set(b.tarefas.filter((t) => t.pessoa_id === p.id && t.data === d).map((t) => t.espaco_id))]
+                          const es = [...new Set(b.tarefas.filter((t) => naTarefa(t, p.id) && noDia(t, d) && !t.cancelada_em).map((t) => t.espaco_id))]
                           const cor = es.length ? b.esp(es[0])?.cor : undefined
                           return <i key={d} className={confSet.has(p.id + '|' + d) ? 'x' : ''} title={es.map((x) => b.esp(x)?.curto).join(' + ') || 'livre'} style={cor ? { background: cor, color: '#fff' } : undefined}>{'STQQSSD'[i]}</i>
                         })}

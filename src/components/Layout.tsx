@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Box, CalendarDays, FolderKanban, Gavel, Home, KeyRound, LayoutList, LogOut, MapPin, Plus, Settings, ShoppingCart, Smartphone, Users } from 'lucide-react'
+import { BarChart3, Bell, Box, CalendarClock, CalendarDays, FolderKanban, Gavel, Home, KeyRound, LayoutList, LogOut, MapPin, Plus, Settings, ShoppingCart, Smartphone, Users } from 'lucide-react'
 import { useAuth } from '../auth'
 import { useBase, useCodigosPendentes, useNotificacoes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
@@ -33,6 +33,8 @@ export default function Layout({ titulo, acao, children }: { titulo: string; aca
   if (tem('gestao') || tem('financeiro') || tem('secretaria')) g.push({ to: '/agenda', label: 'Agenda da equipe', icon: <CalendarDays size={18} /> })
   if (tem('gestao')) g.push({ to: '/tarefas', label: 'Tarefas', icon: <LayoutList size={18} /> })
   if (tem('gestao') || tem('financeiro')) g.push({ to: '/projetos', label: 'Projetos e obras', icon: <FolderKanban size={18} /> })
+  if (tem('gestao')) g.push({ to: '/preventivas', label: 'Preventivas', icon: <CalendarClock size={18} /> })
+  if (tem('gestao') || tem('financeiro')) g.push({ to: '/relatorios', label: 'Relatórios', icon: <BarChart3 size={18} /> })
   if (tem('gestao') || tem('financeiro') || tem('secretaria')) op.push({ to: '/compras', label: 'Compras', icon: <ShoppingCart size={18} />, badge: tem('financeiro') ? nAnalise : 0 })
   if (tem('gestao') || tem('secretaria')) op.push({ to: '/recebimentos', label: 'Recebimentos', icon: <Box size={18} />, badge: tem('secretaria') ? nRec : 0 })
   if (tem('gestao') || tem('secretaria')) op.push({ to: '/conselho', label: 'Decisões do conselho', icon: <Gavel size={18} />, badge: nCons })

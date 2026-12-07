@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { PESSOA_COLS, supabase, msgErro, type Compra, type CompraUpdate, type Tarefa, type TarefaInsert } from './supabase'
+import { PESSOA_COLS, supabase, msgErro, type Compra, type CompraUpdate, type PlanoInsert, type Tarefa, type TarefaInsert } from './supabase'
 import { recarregar } from './dados'
 import { useUI } from '../components/ui'
 import { useAuth } from '../auth'
@@ -63,6 +63,17 @@ export function useAcoes() {
       if (obs.trim()) await supabase.from('historico').insert({ tarefa_id: t.id, texto: 'Observação: ' + obs.trim() })
       return rodar(() => supabase.from('tarefas').update({ status: 'concluida' }).eq('id', t.id), T, 'Tarefa concluída')
     },
+    naoConsegui: (t: Tarefa, motivo: string) =>
+      rodar(() => supabase.rpc('nao_consegui', { p_tarefa: t.id, p_motivo: motivo }), T, 'Devolvida para a Gestão remarcar'),
+    conferir: (t: Tarefa, ok: boolean, obs: string) =>
+      rodar(() => supabase.rpc('conferir_tarefa', { p_tarefa: t.id, p_ok: ok, p_obs: obs || undefined }), T, ok ? 'Serviço aprovado' : 'Ajuste pedido · tarefa reaberta'),
+    pagarServico: (t: Tarefa) =>
+      rodar(() => supabase.rpc('pagar_servico', { p_tarefa: t.id }), T, 'Pagamento registrado'),
+    gerarPreventivas: () =>
+      rodar<number>(() => supabase.rpc('gerar_preventivas'), [...T, 'planos'], undefined, true),
+    salvarPlano: (d: PlanoInsert, id?: string | null) =>
+      rodar(() => (id ? supabase.from('planos_manutencao').update(d).eq('id', id) : supabase.from('planos_manutencao').insert(d)), ['planos'], id ? 'Plano atualizado' : 'Plano criado'),
+    removerPlano: (id: string) => rodar(() => supabase.from('planos_manutencao').delete().eq('id', id), ['planos'], 'Plano removido'),
     comentar: (tarefaId: string, texto: string) =>
       rodar(() => supabase.from('historico').insert({ tarefa_id: tarefaId, texto }), ['historico'], undefined, true),
     reportar: async (d: { titulo: string; espaco_id: string; especialidade: string; descricao: string }, fotos: File[]) => {

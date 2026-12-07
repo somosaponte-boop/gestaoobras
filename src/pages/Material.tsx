@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Box, Check, Gavel, Info } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, Box, Check, ClipboardCheck, Gavel, Info, Printer, Wallet } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useBase, type Base } from '../lib/dados'
 import { useAuth } from '../auth'
 import { useAcoes } from '../lib/acoes'
-import { dinheiro, hojeISO, quando } from '../lib/format'
-import { ESTADOS_COMPRA, ORDEM_COMPRA, compraAtrasada, valorCompra } from '../lib/regras'
+import { dinheiro, hojeExtenso, hojeISO, quando } from '../lib/format'
+import { ESTADOS_COMPRA, ORDEM_COMPRA, compraAtrasada, pessoasDa, valorCompra } from '../lib/regras'
 import { Alerta, BotaoAcao, CTag, Carregando, EspTag, Vazio, useUI } from '../components/ui'
-import { Analisar, Chegou, DecisaoConselho, PedirMaterial, RegistrarCompra, TarefaDetalhe } from '../components/modais'
+import { AnexosCompra, Analisar, Chegou, Conferir, DecisaoConselho, PagarServico, PedirMaterial, RegistrarCompra, TarefaDetalhe } from '../components/modais'
 import type { Compra } from '../lib/supabase'
 import { gasto } from './Gestao'
 
@@ -50,6 +51,48 @@ function CCard({ c, b }: { c: Compra; b: Base }) {
   )
 }
 
+/** Mão de obra: serviços concluídos esperando pagamento */
+function Servicos({ b }: { b: Base }) {
+  const { tem } = useAuth()
+  const { abrir } = useUI()
+  const fin = tem('financeiro') || tem('gestao')
+  const limite = new Date(Date.now() - 30 * 864e5).toISOString()
+  const comValor = b.tarefas.filter((t) => t.valor_servico != null && t.status === 'concluida' && !t.cancelada_em)
+  const aPagar = comValor.filter((t) => !t.servico_pago_em).sort((a, c) => (a.concluida_em ?? '').localeCompare(c.concluida_em ?? ''))
+  const pagos = comValor.filter((t) => t.servico_pago_em && t.servico_pago_em >= limite)
+  const combinados = b.tarefas.filter((t) => t.valor_servico != null && t.status !== 'concluida')
+  if (!aPagar.length && !pagos.length && !combinados.length) return null
+  const total = aPagar.reduce((a, t) => a + Number(t.valor_servico), 0)
+  return (
+    <div className="card pad" style={{ marginBottom: 16 }}>
+      <div className="sec-h"><h2>Mão de obra a pagar</h2><span className="sub">{aPagar.length ? `${aPagar.length} · ${dinheiro(total, true)}` : 'nada pendente'}</span></div>
+      <div className="list">
+        {aPagar.map((t) => {
+          const conferir = t.exige_conferencia && !t.conferida_em
+          return (
+            <div className="item" key={t.id}>
+              <div className={`ico ${conferir ? 'amber' : 'blue'}`}>{conferir ? <ClipboardCheck size={17} /> : <Wallet size={17} />}</div>
+              <div className="grow" style={{ cursor: 'pointer' }} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
+                <b>{dinheiro(Number(t.valor_servico), true)}</b> · {t.titulo}
+                <div className="small muted row" style={{ gap: 6 }}><EspTag e={b.esp(t.espaco_id)} />{pessoasDa(t).map((x) => b.pessoa(x)?.nome).join(', ')} · concluída {quando(t.concluida_em?.slice(0, 10), false)}{conferir && ' · aguardando conferência da Gestão'}</div>
+              </div>
+              {conferir
+                ? tem('gestao') && <button className="btn sm" onClick={() => abrir(<Conferir t={t} />)}>Conferir</button>
+                : fin && <button className="btn sm pri" onClick={() => abrir(<PagarServico t={t} />)}>Registrar pagamento</button>}
+            </div>
+          )
+        })}
+      </div>
+      {(pagos.length > 0 || combinados.length > 0) && (
+        <p className="small muted" style={{ margin: '10px 0 0' }}>
+          {combinados.length > 0 && <>Combinados em tarefas abertas: {dinheiro(combinados.reduce((a, t) => a + Number(t.valor_servico), 0))} ({combinados.length}). </>}
+          {pagos.length > 0 && <>Pagos nos últimos 30 dias: {dinheiro(pagos.reduce((a, t) => a + Number(t.valor_servico), 0))} ({pagos.length}).</>}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function Compras() {
   const b = useBase()
   const { tem } = useAuth()
@@ -65,7 +108,8 @@ export function Compras() {
           <b>Analise</b> o pedido e informe o valor cotado. Até {dinheiro(Number(b.config?.limite_conselho))} o Financeiro aprova; a partir disso vai <b>automaticamente para o conselho</b>. Depois, <b>registre a compra</b> com a previsão. A Secretaria registra a chegada e a tarefa é liberada.
         </Alerta>
       )}
-      <div className="toolbar" style={{ marginTop: tem('financeiro') ? 14 : 0 }}>
+      <div style={{ marginTop: tem('financeiro') ? 14 : 0 }}><Servicos b={b} /></div>
+      <div className="toolbar">
         <div className="spacer" /><label className="check small"><input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} />Mostrar todas as entregues</label>
       </div>
       <div className="kb">
@@ -135,6 +179,7 @@ export function Recebimentos() {
 export function Conselho() {
   const b = useBase()
   const { abrir } = useUI()
+  const nav = useNavigate()
   if (b.carregando) return <Layout titulo="Decisões do conselho"><Carregando /></Layout>
   const pend = b.compras.filter((c) => c.status === 'conselho')
   const decididos = b.compras.filter((c) => c.via_conselho && c.status !== 'conselho').sort((a, c) => (c.data_reuniao ?? '').localeCompare(a.data_reuniao ?? ''))
@@ -143,7 +188,8 @@ export function Conselho() {
       <Alerta tipo="brand" icone={<Gavel size={17} />}>
         Pedidos a partir de <b>{dinheiro(Number(b.config?.limite_conselho))}</b> vão para o conselho. O conselho decide <b>em reunião</b>; aqui a Secretaria apenas <b>registra a decisão</b>, com a data e a ata. O limite é ajustado pela Gestão em Configurações.
       </Alerta>
-      <div className="sec-h" style={{ marginTop: 20 }}><h2>Para levar à próxima reunião</h2><span className="sub">{pend.length}</span></div>
+      <div className="sec-h" style={{ marginTop: 20 }}><h2>Para levar à próxima reunião</h2><span className="sub">{pend.length}</span><div className="spacer" />
+        {pend.length > 0 && <button className="btn sm" onClick={() => nav('/conselho/pauta')}><Printer size={14} />Pauta para imprimir</button>}</div>
       <div className="pgrid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))' }}>
         {pend.map((c) => {
           const t = b.tarefa(c.tarefa_id), p = b.projeto(t?.projeto_id)
@@ -156,7 +202,9 @@ export function Conselho() {
                 <dt>Projeto</dt><dd>{p ? <>{p.nome} <span className="muted">· gasto {dinheiro(gasto(b, p.id))} de {p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</span></> : 'Avulsa'}</dd>
                 <dt>Pedido por</dt><dd>{b.pessoa(c.solicitante_id)?.nome ?? '—'} · {quando(c.created_at.slice(0, 10), false)}</dd>
                 {c.obs_financeiro && <><dt>Obs. do Financeiro</dt><dd>{c.obs_financeiro}</dd></>}
+                {c.justificativa_valor && <><dt>Por que voltou</dt><dd>{c.justificativa_valor}</dd></>}
               </dl>
+              <AnexosCompra compraId={c.id} />
               <div className="row">
                 <button className="btn ok" onClick={() => abrir(<DecisaoConselho c={c} aprovar />)}><Check size={15} />Registrar aprovação</button>
                 <button className="btn" onClick={() => abrir(<DecisaoConselho c={c} aprovar={false} />)}>Registrar recusa</button>
@@ -182,5 +230,46 @@ export function Conselho() {
         ) : <Vazio>—</Vazio>}
       </div>
     </Layout>
+  )
+}
+
+/** Pauta da reunião do conselho, pronta para imprimir ou salvar em PDF */
+export function Pauta() {
+  const b = useBase()
+  const nav = useNavigate()
+  if (b.carregando) return <Carregando />
+  const pend = b.compras.filter((c) => c.status === 'conselho').sort((a, c) => a.created_at.localeCompare(c.created_at))
+  const total = pend.reduce((a, c) => a + valorCompra(c), 0)
+  return (
+    <div className="pauta">
+      <div className="row no-print" style={{ marginBottom: 18 }}>
+        <button className="btn" onClick={() => nav('/conselho')}><ArrowLeft size={14} />Voltar</button>
+        <div className="spacer" />
+        <button className="btn pri" onClick={() => window.print()}><Printer size={14} />Imprimir ou salvar PDF</button>
+      </div>
+      <header>
+        <img src={import.meta.env.BASE_URL + 'ponte-icon.svg'} alt="" />
+        <div><h1>Pauta do conselho · Obras e manutenção</h1><div className="muted">Gerada em {hojeExtenso()} · {pend.length} {pend.length === 1 ? 'pedido' : 'pedidos'} · total {dinheiro(total, true)}</div></div>
+      </header>
+      {pend.map((c, i) => {
+        const t = b.tarefa(c.tarefa_id), p = b.projeto(t?.projeto_id)
+        return (
+          <section key={c.id}>
+            <div className="row"><b className="num">{i + 1}</b><h2 className="grow">{c.itens}</h2><b className="valor">{dinheiro(valorCompra(c), true)}</b></div>
+            <dl className="dl">
+              <dt>Espaço</dt><dd>{b.esp(t?.espaco_id)?.nome ?? '—'}</dd>
+              <dt>Tarefa</dt><dd>{t?.titulo ?? '—'}{t?.descricao && <span className="muted"> · {t.descricao}</span>}</dd>
+              <dt>Projeto</dt><dd>{p ? <>{p.nome} · gasto {dinheiro(gasto(b, p.id))} de {p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</> : 'Avulsa'}</dd>
+              <dt>Pedido por</dt><dd>{b.pessoa(c.solicitante_id)?.nome ?? '—'} em {quando(c.created_at.slice(0, 10), false)}{c.urgente && ' · urgente'}</dd>
+              {c.obs_financeiro && <><dt>Financeiro</dt><dd>{c.obs_financeiro}</dd></>}
+              {c.justificativa_valor && <><dt>Por que voltou</dt><dd>{c.justificativa_valor}</dd></>}
+            </dl>
+            <AnexosCompra compraId={c.id} titulo="Orçamentos" />
+            <div className="decisao">Decisão: ☐ Aprovado &nbsp;&nbsp; ☐ Recusado &nbsp;&nbsp; Observação: ______________________________________</div>
+          </section>
+        )
+      })}
+      {!pend.length && <Vazio>Nada pendente para o conselho.</Vazio>}
+    </div>
   )
 }
