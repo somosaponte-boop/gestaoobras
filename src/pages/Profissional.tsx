@@ -84,7 +84,7 @@ export default function Profissional() {
       const t = b.tarefa(c.tarefa_id)
       const txt = c.status === 'comprada' ? (compraAtrasada(c, hoje) ? <span style={{ color: 'var(--danger)' }}>Atrasada. Era para {quando(c.previsao, false)}</span> : <>Previsão de chegada: <b>{quando(c.previsao, false)}</b></>)
         : c.status === 'recebida' ? <>Disponível em <b>{c.local_guarda}</b></>
-        : ({ solicitada: 'Aguardando análise do Financeiro', conselho: 'Com o conselho (valor acima do limite)', aprovada: 'Aprovado. O Financeiro vai comprar', recusada: 'Recusado. Fale com a Gestão', entregue: 'Retirado' } as Record<string, string>)[c.status]
+        : ({ solicitada: 'Aguardando análise do Financeiro', conselho: 'Com o conselho (valor acima do limite)', aprovada: 'Aprovado. O Financeiro vai comprar', recusada: c.cancelada_em ? 'Cancelado junto com a tarefa' : 'Recusado. Fale com a Gestão', entregue: 'Retirado' } as Record<string, string>)[c.status]
       return (
         <div className="task-m" key={c.id} style={{ '--c': b.esp(t?.espaco_id)?.cor ?? 'var(--brand)' } as React.CSSProperties}>
           <b>{c.itens}</b>

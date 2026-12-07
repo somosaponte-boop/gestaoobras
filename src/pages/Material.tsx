@@ -100,7 +100,8 @@ export function Compras() {
   const [todas, setTodas] = useState(false)
   if (b.carregando) return <Layout titulo="Compras de material"><Carregando /></Layout>
   const limite = new Date(Date.now() - 30 * 864e5).toISOString()
-  const recusadas = b.compras.filter((c) => c.status === 'recusada' && c.updated_at >= limite)
+  const recusadas = b.compras.filter((c) => c.status === 'recusada' && !c.cancelada_em && c.updated_at >= limite)
+  const canceladas = b.compras.filter((c) => c.status === 'recusada' && c.cancelada_em && c.cancelada_em >= limite)
   return (
     <Layout titulo="Compras de material" acao={tem('gestao') && <button className="btn" onClick={() => abrir(<PedirMaterial />)}><Box size={16} />Pedir material</button>}>
       {tem('financeiro') && (
@@ -127,6 +128,7 @@ export function Compras() {
         })}
       </div>
       {recusadas.length > 0 && <p className="small muted" style={{ marginTop: 12 }}>Recusados nos últimos 30 dias: {recusadas.map((c) => c.itens).join(', ')}</p>}
+      {canceladas.length > 0 && <p className="small muted" style={{ marginTop: 4 }}>Cancelados junto com a tarefa nos últimos 30 dias: {canceladas.map((c) => c.itens).join(', ')}</p>}
     </Layout>
   )
 }

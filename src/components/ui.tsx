@@ -124,6 +124,8 @@ export function StTag({ t }: { t: Tarefa }) {
 }
 
 export function CTag({ c }: { c: Compra }) {
+  // encerrado porque a tarefa foi cancelada: ninguém recusou
+  if (c.status === 'recusada' && c.cancelada_em) return <span className="tag">Cancelado</span>
   if (compraAtrasada(c, hojeISO())) return <span className="tag red"><Clock size={12} />Atrasada</span>
   const k = { solicitada: 'amber', conselho: 'amber', aprovada: 'blue', comprada: 'blue', recebida: 'green', entregue: '', recusada: 'red' }[c.status]
   return <span className={`tag ${k}`}>{ESTADOS_COMPRA[c.status as keyof typeof ESTADOS_COMPRA]}</span>
@@ -132,6 +134,7 @@ export function CTag({ c }: { c: Compra }) {
 export const Urgente = ({ t }: { t: Tarefa }) => (t.prioridade === 'alta' ? <span className="tag red">Urgente</span> : null)
 
 export function Passos({ c }: { c: Compra }) {
+  if (c.status === 'recusada' && c.cancelada_em) return <div className="small muted">Cancelado junto com a tarefa</div>
   if (c.status === 'recusada') return <div className="small" style={{ color: 'var(--danger)' }}>Pedido recusado{c.via_conselho ? ' pelo conselho' : ''}</div>
   const ks = c.via_conselho ? ['solicitada', 'conselho', 'aprovada', 'comprada', 'recebida', 'entregue'] : ['solicitada', 'aprovada', 'comprada', 'recebida', 'entregue']
   const lb: Record<string, string> = { solicitada: 'Pedido', conselho: 'Conselho', aprovada: 'Aprovado', comprada: 'Comprado', recebida: 'Chegou', entregue: 'Entregue' }

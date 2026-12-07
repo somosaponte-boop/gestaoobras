@@ -98,3 +98,18 @@ select pg_temp.barra('Anexo apontando para outra pasta é barrado',
 select pg_temp.admin();
 select pg_temp.ok('Bucket de anexos limita tamanho e tipo',
   (select file_size_limit is not null and allowed_mime_types is not null from storage.buckets where id = 'anexos'));
+
+-- F. Pedido cancelado junto com a tarefa x recusado -----------------------------
+select pg_temp.admin();
+select pg_temp.igual('Pedido encerrado pelo cancelamento da tarefa fica marcado como cancelado',
+  (select string_agg(status || ':' || (cancelada_em is not null), ',' order by id) from public.compras where tarefa_id = '00000000-0000-0000-0000-0000000000c1'),
+  'comprada:false,comprada:false,recusada:true');
+select pg_temp.como('00000000-0000-0000-0000-0000000000a4');
+insert into public.compras (id, tarefa_id, itens, valor_estimado) values ('00000000-0000-0000-0000-0000000000d4', '00000000-0000-0000-0000-0000000000c3', 'Luva', 30);
+select pg_temp.como('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.barra('Ninguém marca um pedido como cancelado à mão',
+  $q$update public.compras set status = 'recusada', cancelada_em = now() where id = '00000000-0000-0000-0000-0000000000d4'$q$);
+update public.compras set status = 'recusada' where id = '00000000-0000-0000-0000-0000000000d4';
+select pg_temp.admin();
+select pg_temp.igual('Recusa do Financeiro continua sendo recusa',
+  (select status || ':' || (cancelada_em is not null) from public.compras where id = '00000000-0000-0000-0000-0000000000d4'), 'recusada:false');
