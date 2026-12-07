@@ -7,7 +7,7 @@ import { useAcoes } from '../lib/acoes'
 import { useAuth } from '../auth'
 import { DIAS, dinheiro, hojeISO, iso } from '../lib/format'
 import { GRUPOS_RUA, PAPEIS, VINCULOS, conflitos, periodoTxt, naTarefa, noDia } from '../lib/regras'
-import { Alerta, BotaoAcao, Carregando, EspTag, Vazio, useUI } from '../components/ui'
+import { Alerta, BotaoAcao, Carregando, EspTag, Vazio, useUI, clicavel } from '../components/ui'
 import { PessoaForm } from '../components/modais'
 import { AvisosCelular } from '../components/AvisosCelular'
 import { Convite } from '../components/Convite'
@@ -60,7 +60,7 @@ export function Equipe() {
               const abertas = b.tarefas.filter((t) => naTarefa(t, p.id) && t.status !== 'concluida').length
               const adm = p.papeis.filter((x) => x !== 'profissional')
               return (
-                <tr key={p.id} className="click" onClick={() => abrir(<PessoaForm p={p} />)}>
+                <tr key={p.id} className="click" {...clicavel(() => abrir(<PessoaForm p={p} />))}>
                   <td><b>{p.nome}</b><div className="small muted">{[p.empresa, p.whatsapp, adm.map((x) => PAPEIS[x as keyof typeof PAPEIS]).join(', ')].filter(Boolean).join(' · ')}</div></td>
                   <td>{p.especialidade ? b.especialidade(p.especialidade) : <span className="faint">—</span>}</td>
                   <td><span className={`tag ${p.vinculo === 'interno' ? '' : p.vinculo === 'prestador' ? 'blue' : 'amber'}`}>{VINCULOS[p.vinculo as keyof typeof VINCULOS]}</span></td>

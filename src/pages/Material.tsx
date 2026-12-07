@@ -7,7 +7,7 @@ import { useAuth } from '../auth'
 import { useAcoes } from '../lib/acoes'
 import { dinheiro, hojeExtenso, hojeISO, quando } from '../lib/format'
 import { ESTADOS_COMPRA, ORDEM_COMPRA, compraAtrasada, pessoasDa, valorCompra } from '../lib/regras'
-import { Alerta, BotaoAcao, CTag, Carregando, EspTag, Vazio, useUI } from '../components/ui'
+import { Alerta, BotaoAcao, CTag, Carregando, EspTag, Vazio, useUI, clicavel } from '../components/ui'
 import { AnexosCompra, Analisar, Chegou, Conferir, DecisaoConselho, PagarServico, PedirMaterial, RegistrarCompra, TarefaDetalhe } from '../components/modais'
 import type { Compra } from '../lib/supabase'
 import { gasto } from './Gestao'
@@ -31,7 +31,7 @@ function CCard({ c, b }: { c: Compra; b: Base }) {
   if (c.status === 'recebida' && sec) acao = <BotaoAcao className="btn sm" acao={() => ac.atualizarCompra(c, { status: 'entregue' }, 'Retirada confirmada', true)}>Confirmar retirada</BotaoAcao>
 
   return (
-    <div className={`kc ${atras ? 'late' : ''}`} onClick={() => t && abrir(<TarefaDetalhe id={t.id} />)}>
+    <div className={`kc ${atras ? 'late' : ''}`} {...clicavel(() => t && abrir(<TarefaDetalhe id={t.id} />))}>
       <div className="row"><EspTag e={b.esp(t?.espaco_id)} />{c.urgente && <span className="tag red">Urgente</span>}{atras && <CTag c={c} />}</div>
       <div className="t">{c.itens}</div>
       {t && <div className="m">Para: {t.titulo}</div>}
@@ -72,7 +72,7 @@ function Servicos({ b }: { b: Base }) {
           return (
             <div className="item" key={t.id}>
               <div className={`ico ${conferir ? 'amber' : 'blue'}`}>{conferir ? <ClipboardCheck size={17} /> : <Wallet size={17} />}</div>
-              <div className="grow" style={{ cursor: 'pointer' }} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
+              <div className="grow" style={{ cursor: 'pointer' }} {...clicavel(() => abrir(<TarefaDetalhe id={t.id} />))}>
                 <b>{dinheiro(Number(t.valor_servico), true)}</b> · {t.titulo}
                 <div className="small muted row" style={{ gap: 6 }}><EspTag e={b.esp(t.espaco_id)} />{pessoasDa(t).map((x) => b.pessoa(x)?.nome).join(', ')} · concluída {quando(t.concluida_em?.slice(0, 10), false)}{conferir && ' · aguardando conferência da Gestão'}</div>
               </div>

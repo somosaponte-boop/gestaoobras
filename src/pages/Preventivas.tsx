@@ -80,7 +80,7 @@ export default function Preventivas() {
 function PlanoForm({ p }: { p?: Plano }) {
   const b = useBase()
   const ac = useAcoes()
-  const { toast } = useUI()
+  const { toast, confirmar } = useUI()
   const [f, setF] = useState({
     titulo: p?.titulo ?? '', descricao: p?.descricao ?? '', espaco_id: p?.espaco_id ?? '', especialidade: p?.especialidade ?? '',
     pessoa_id: p?.pessoa_id ?? '', periodo: p?.periodo ?? 'manha', intervalo_meses: p?.intervalo_meses ?? 6,
@@ -126,7 +126,7 @@ function PlanoForm({ p }: { p?: Plano }) {
         </div>
       </div>
       <div className="mf">
-        {p && <BotaoAcao className="btn ghost" title="Remover plano" acao={async () => { if (confirm('Remover este plano? As tarefas já geradas continuam.')) await ac.removerPlano(p.id) }}><Trash2 size={14} /></BotaoAcao>}
+        {p && <BotaoAcao className="btn ghost" title="Remover plano" acao={async () => { if (await confirmar({ titulo: 'Remover este plano?', texto: 'As tarefas já geradas continuam.', ok: 'Remover', perigo: true })) await ac.removerPlano(p.id) }}><Trash2 size={14} /></BotaoAcao>}
         <div className="spacer" />
         <BotaoAcao acao={async () => {
           if (!f.titulo.trim() || !f.espaco_id || !f.especialidade || !f.proxima) return toast('Preencha o que fazer, o espaço, a especialidade e a data', true)

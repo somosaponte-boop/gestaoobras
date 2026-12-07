@@ -7,7 +7,7 @@ import { useBase, type Base } from '../lib/dados'
 import { useAuth } from '../auth'
 import { dinheiro, hojeISO, primeiroNome, quando } from '../lib/format'
 import { COMPRA_ABERTA, ESTADOS, ORDEM_ESTADOS, compraAtrasada, conflitos, datasTxt, noDia, periodoTxt, pessoasDa, ultimoDia, valorCompra } from '../lib/regras'
-import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
+import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI, clicavel } from '../components/ui'
 import { Conferir, ProjetoForm, TarefaDetalhe, TarefaForm } from '../components/modais'
 import type { Projeto, Tarefa } from '../lib/supabase'
 
@@ -118,7 +118,7 @@ export function Painel() {
               return (
                 <div className="today-esp" key={e.id} style={{ '--c': e.cor } as React.CSSProperties}>
                   <h4>{e.curto}</h4>
-                  {ts.map((t) => <div className="p" key={t.id} style={{ cursor: 'pointer' }} onClick={() => det(t.id)}><span>{pessoasDa(t).map((x) => primeiroNome(b.pessoa(x)?.nome)).join(', ')}</span><span className="muted">{b.especialidade(t.especialidade)}</span></div>)}
+                  {ts.map((t) => <div className="p" key={t.id} style={{ cursor: 'pointer' }} {...clicavel(() => det(t.id))}><span>{pessoasDa(t).map((x) => primeiroNome(b.pessoa(x)?.nome)).join(', ')}</span><span className="muted">{b.especialidade(t.especialidade)}</span></div>)}
                   {fixos.map((p) => <div className="p" key={p.id}><span>{primeiroNome(p.nome)}</span><span className="muted">fixa</span></div>)}
                   {!ts.length && !fixos.length && <div className="small faint">ninguém escalado</div>}
                 </div>
@@ -137,7 +137,7 @@ export function Painel() {
                 {ativos.map((p) => {
                   const g = progresso(b, p.id), e = b.esp(p.espaco_id)
                   return (
-                    <tr className="click" key={p.id} onClick={() => nav('/projetos/' + p.id)}>
+                    <tr className="click" key={p.id} {...clicavel(() => nav('/projetos/' + p.id))}>
                       <td><b>{p.nome}</b></td><td><EspTag e={e} /></td>
                       <td><div className="row"><div className="prog grow" style={{ '--c': e?.cor } as React.CSSProperties}><i style={{ width: g.pct + '%' }} /></div><span className="small muted">{g.feitas}/{g.ts.length}</span></div></td>
                       <td>{p.prazo ? quando(p.prazo, false) : '—'}</td>
@@ -160,7 +160,7 @@ export function KCard({ t, b, conf }: { t: Tarefa; b: Base; conf?: boolean }) {
   const cs = b.comprasDa(t.id).filter((c) => c.status !== 'entregue' && c.status !== 'recusada')
   const p = b.pessoa(t.pessoa_id)
   return (
-    <div className={`kc ${conf ? 'conf' : ''}`} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
+    <div className={`kc ${conf ? 'conf' : ''}`} {...clicavel(() => abrir(<TarefaDetalhe id={t.id} />))}>
       <div className="row"><EspTag e={b.esp(t.espaco_id)} /><Urgente t={t} />{conf && <span className="tag red">Conflito</span>}</div>
       <div className="t">{t.titulo}</div>
       <div className="m">{t.projeto_id ? b.projeto(t.projeto_id)?.nome : 'Avulsa'} · {b.especialidade(t.especialidade)}</div>
@@ -241,7 +241,7 @@ export function Projetos() {
           const g = progresso(b, p.id), e = b.esp(p.espaco_id)
           const mat = g.ts.filter((t) => t.status === 'aguardando_material').length
           return (
-            <div className="card proj" key={p.id} style={{ '--c': e?.cor } as React.CSSProperties} onClick={() => nav('/projetos/' + p.id)}>
+            <div className="card proj" key={p.id} style={{ '--c': e?.cor } as React.CSSProperties} {...clicavel(() => nav('/projetos/' + p.id))}>
               <div className="row"><EspTag e={e} />{p.status !== 'andamento' && <span className="tag">{SIT[p.status]}</span>}{mat > 0 && <span className="tag amber"><Box size={12} />{mat} aguardando material</span>}</div>
               <h3>{p.nome}</h3>
               {p.descricao && <div className="small muted">{p.descricao}</div>}
@@ -290,7 +290,7 @@ export function ProjetoDetalhe() {
           <div className="sec-h"><h2>Etapas e tarefas</h2><div className="spacer" />{tem('gestao') && <button className="btn sm pri" onClick={() => abrir(<TarefaForm pre={{ projeto_id: p.id, espaco_id: p.espaco_id }} />, true)}><Plus size={14} />Tarefa</button>}</div>
           <table><tbody>
             {ordenadas.map((t) => (
-              <tr className="click" key={t.id} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
+              <tr className="click" key={t.id} {...clicavel(() => abrir(<TarefaDetalhe id={t.id} />))}>
                 <td><b>{t.titulo}</b><div className="small muted">{b.especialidade(t.especialidade)} · {b.pessoa(t.pessoa_id)?.nome ?? 'sem profissional'}</div></td>
                 <td className="small">{t.data ? <>{datasTxt(t)}<br /><span className="muted">{periodoTxt(t)}</span></> : '—'}</td>
                 <td><StTag t={t} /></td>

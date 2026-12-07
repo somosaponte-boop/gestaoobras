@@ -4,19 +4,21 @@ import { AlertTriangle, Bell, Box, CalendarDays, Check, Home, LayoutDashboard, L
 import { useAuth } from '../auth'
 import { useBase, useNotificacoes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
-import { haQuanto, hojeExtenso, hojeISO, primeiroNome, quando } from '../lib/format'
+import { hojeExtenso, hojeISO, primeiroNome, quando } from '../lib/format'
 import { compraAtrasada, datasTxt, naTarefa, noDia, periodoTxt, ultimoDia } from '../lib/regras'
-import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI } from '../components/ui'
+import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI, clicavel } from '../components/ui'
 import { Concluir, Iniciar, NaoConsegui, PedirMaterial, QualChegou, Reportar, TarefaDetalhe } from '../components/modais'
 import type { Tarefa } from '../lib/supabase'
 import { AvisosCelular } from '../components/AvisosCelular'
+import { ListaAvisos } from '../components/Layout'
+import { FilaAviso } from '../components/FilaAviso'
 
 type Aba = 'hoje' | 'semana' | 'material' | 'avisos'
 
 export default function Profissional() {
   const b = useBase()
   const { eu, adm, sair } = useAuth()
-  const { abrir } = useUI()
+  const { abrir, confirmar } = useUI()
   const ac = useAcoes()
   const nav = useNavigate()
   const [aba, setAba] = useState<Aba>('hoje')
@@ -39,7 +41,7 @@ export default function Profissional() {
     return (
       <div className="task-m" style={{ '--c': e?.cor } as React.CSSProperties}>
         <div className="row" onClick={() => abrir(<TarefaDetalhe id={t.id} />)} style={{ cursor: 'pointer' }}><EspTag e={e} /><Urgente t={t} /><span className="spacer" /><StTag t={t} /></div>
-        <h4 onClick={() => abrir(<TarefaDetalhe id={t.id} />)} style={{ cursor: 'pointer' }}>{t.titulo}</h4>
+        <h4 {...clicavel(() => abrir(<TarefaDetalhe id={t.id} />))} style={{ cursor: 'pointer' }}>{t.titulo}</h4>
         <div className="small muted">{e?.nome} · {t.data && (t.data !== hoje || t.data_fim) ? datasTxt(t) + ' · ' : ''}{periodoTxt(t)}{t.projeto_id && ' · ' + b.projeto(t.projeto_id)?.nome}</div>
         {(t.equipe.length > 0 || t.pessoa_id !== eu.id) && <div className="small"><b>Equipe:</b> {[t.pessoa_id, ...t.equipe].map((x) => primeiroNome(b.pessoa(x)?.nome) + (x === t.pessoa_id ? ' (responsável)' : '')).join(', ')}</div>}
         {t.descricao && <div className="small" style={{ whiteSpace: 'pre-wrap' }}>{t.descricao}</div>}
@@ -69,7 +71,7 @@ export default function Profissional() {
   </>
   else if (aba === 'semana') corpo = prox.length
     ? prox.map((t) => (
-      <div key={t.id} className="task-m" style={{ '--c': b.esp(t.espaco_id)?.cor, cursor: 'pointer' } as React.CSSProperties} onClick={() => abrir(<TarefaDetalhe id={t.id} />)}>
+      <div key={t.id} className="task-m" style={{ '--c': b.esp(t.espaco_id)?.cor, cursor: 'pointer' } as React.CSSProperties} {...clicavel(() => abrir(<TarefaDetalhe id={t.id} />))}>
         <div className="row"><b>{datasTxt(t)}</b><span className="small muted">{periodoTxt(t)}</span><span className="spacer" /><EspTag e={b.esp(t.espaco_id)} /></div>
         <div>{t.titulo}</div>
         {t.status === 'aguardando_material' && <div className="small" style={{ color: 'var(--warn)' }}>Aguardando material</div>}
@@ -96,13 +98,12 @@ export default function Profissional() {
   </>
   else corpo = <div className="card pad">
     <AvisosCelular />
-    <div className="sec-h"><h2>Avisos</h2><div className="spacer" />{naoLidos > 0 && <button className="btn sm ghost" onClick={ac.marcarLidas}>Marcar como lidos</button>}</div>
-    {avisos.map((n) => (
-      <div key={n.id} className={`notif ${n.lida ? 'lida' : ''}`} onClick={() => { const id = n.link?.match(/^\/tarefas\/(.+)$/)?.[1]; if (id) abrir(<TarefaDetalhe id={id} />) }}>
-        <span className="pt" /><div className="grow"><div>{n.texto}</div><div className="small faint">{haQuanto(n.created_at)}</div></div>
-      </div>
-    ))}
-    {!avisos.length && <Vazio>Sem avisos.</Vazio>}
+    <div className="sec-h"><h2>Avisos</h2></div>
+    <ListaAvisos lista={avisos} marcarLidas={ac.marcarLidas} abrirLink={(link) => {
+      const id = link?.match(/^\/tarefas\/(.+)$/)?.[1]
+      if (id) abrir(<TarefaDetalhe id={id} />)
+      else if (link?.startsWith('/compras') || link?.startsWith('/recebimentos')) { setAba('material'); window.scrollTo(0, 0) }
+    }} />
   </div>
 
   const abas: [Aba, string, React.ReactNode, number?][] = [
@@ -118,10 +119,11 @@ export default function Profissional() {
             <h2>Olá, {primeiroNome(eu.nome)}</h2>
           </div>
           {adm && <button className="icon-btn" style={{ background: 'rgb(255 255 255 / .1)', borderColor: 'transparent', color: '#fff' }} title="Painel administrativo" onClick={() => nav('/')}><LayoutDashboard size={18} /></button>}
-          <button className="icon-btn" style={{ background: 'rgb(255 255 255 / .1)', borderColor: 'transparent', color: '#fff' }} title="Sair" onClick={() => confirm('Sair deste aparelho?') && sair()}><LogOut size={18} /></button>
+          <button className="icon-btn" style={{ background: 'rgb(255 255 255 / .1)', borderColor: 'transparent', color: '#fff' }} title="Sair" onClick={async () => (await confirmar({ titulo: 'Sair deste aparelho?', texto: 'Para entrar de novo, você vai precisar de um código.', ok: 'Sair' })) && sair()}><LogOut size={18} /></button>
         </div>
       </div>
       <div className="mob-body">
+        <FilaAviso />
         {corpo}
         <button className="btn" style={{ marginTop: 8 }} onClick={() => abrir(<Reportar />)}><AlertTriangle size={15} />Reportar um problema</button>
       </div>

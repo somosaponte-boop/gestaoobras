@@ -99,7 +99,7 @@ export function AnexosCompra({ compraId, titulo = 'Orçamentos e arquivos' }: { 
 export function TarefaDetalhe({ id }: { id: string }) {
   const b = useBase()
   const { tem, eu } = useAuth()
-  const { abrir } = useUI()
+  const { abrir, confirmar } = useUI()
   const ac = useAcoes()
   const hist = useHistorico(id).data ?? []
   const [nota, setNota] = useState('')
@@ -178,7 +178,7 @@ export function TarefaDetalhe({ id }: { id: string }) {
         </div>
       </div>
       <div className="mf">
-        {gestao && !temGasto && <BotaoAcao className="btn ghost" title="Excluir tarefa" acao={async () => { if (confirm('Excluir esta tarefa? O histórico, as fotos e os pedidos ainda não aprovados também são apagados.')) await ac.excluirTarefa(t.id) }}><Trash2 size={14} /></BotaoAcao>}
+        {gestao && !temGasto && <BotaoAcao className="btn ghost" title="Excluir tarefa" acao={async () => { if (await confirmar({ titulo: 'Excluir esta tarefa?', texto: 'O histórico, as fotos e os pedidos ainda não aprovados também são apagados. Para manter o registro, use "Cancelar tarefa".', ok: 'Excluir', perigo: true })) await ac.excluirTarefa(t.id) }}><Trash2 size={14} /></BotaoAcao>}
         {gestao && ativa && <button className="btn ghost" onClick={() => abrir(<CancelarTarefa t={t} />)}><Ban size={14} />Cancelar tarefa</button>}
         <div className="spacer" />
         {ativa && (gestao || minha) && <button className="btn" onClick={() => abrir(<PedirMaterial tarefaId={t.id} />)}><Box size={14} />Pedir material</button>}

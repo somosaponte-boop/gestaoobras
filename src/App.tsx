@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import { useTempoReal } from './lib/dados'
+import { useEnvioDaFila } from './components/FilaAviso'
 import { Carregando } from './components/ui'
 import Login from './pages/Login'
 import { Onboarding } from './components/Onboarding'
@@ -15,6 +16,7 @@ import { Config, Equipe } from './pages/Cadastros'
 export default function App() {
   const { sessao, eu, pronto, tem, adm, sair } = useAuth()
   useTempoReal(!!eu)
+  useEnvioDaFila(!!eu)
 
   if (!pronto) return <Carregando />
   if (!sessao) return <Login />

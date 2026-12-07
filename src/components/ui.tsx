@@ -5,7 +5,12 @@ import { ESTADOS, ESTADOS_COMPRA, compraAtrasada } from '../lib/regras'
 import { hojeISO } from '../lib/format'
 
 /* ---------------- modal e avisos rápidos ---------------- */
-type UI = { abrir: (n: ReactNode, largo?: boolean) => void; fechar: () => void; toast: (m: string, erro?: boolean) => void }
+type Pergunta = { titulo: string; texto?: ReactNode; ok?: string; cancelar?: string; perigo?: boolean }
+type UI = {
+  abrir: (n: ReactNode, largo?: boolean) => void; fechar: () => void; toast: (m: string, erro?: boolean) => void
+  /** Diálogo de confirmação do próprio app (no lugar do confirm() do navegador) */
+  confirmar: (p: Pergunta) => Promise<boolean>
+}
 const UICtx = createContext<UI>(null as unknown as UI)
 export const useUI = () => useContext(UICtx)
 
@@ -13,6 +18,11 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [modal, setModal] = useState<{ n: ReactNode; largo?: boolean } | null>(null)
   const [toasts, setToasts] = useState<{ id: number; m: string; erro?: boolean }[]>([])
   const seq = useRef(0)
+  const [pergunta, setPergunta] = useState<(Pergunta & { responder: (v: boolean) => void }) | null>(null)
+  const confirmar = useCallback((p: Pergunta) => new Promise<boolean>((ok) => setPergunta({ ...p, responder: (v) => { setPergunta(null); ok(v) } })), [])
+  const modalRef = useRef<HTMLDivElement>(null)
+  const perguntaRef = useRef(pergunta)
+  useEffect(() => { perguntaRef.current = pergunta }, [pergunta])
   const fechar = useCallback(() => setModal(null), [])
   const abrir = useCallback((n: ReactNode, largo?: boolean) => setModal({ n, largo }), [])
   const toast = useCallback((m: string, erro?: boolean) => {
@@ -22,20 +32,44 @@ export function UIProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const f = (e: KeyboardEvent) => e.key === 'Escape' && setModal(null)
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      // Esc fecha primeiro a pergunta, depois o modal
+      if (perguntaRef.current) perguntaRef.current.responder(false)
+      else setModal(null)
+    }
     document.addEventListener('keydown', f)
     return () => document.removeEventListener('keydown', f)
   }, [])
   useEffect(() => {
     document.body.style.overflow = modal ? 'hidden' : ''
+    // Leva o foco para dentro do modal (teclado e leitor de tela)
+    if (modal) requestAnimationFrame(() => {
+      const m = modalRef.current
+      if (m && !m.contains(document.activeElement)) (m.querySelector<HTMLElement>('[autofocus], input, textarea, select') ?? m).focus()
+    })
   }, [modal])
 
   return (
-    <UICtx.Provider value={{ abrir, fechar, toast }}>
+    <UICtx.Provider value={{ abrir, fechar, toast, confirmar }}>
       {children}
       {modal && (
         <div className="ov" onMouseDown={(e) => e.target === e.currentTarget && fechar()}>
-          <div className={`modal ${modal.largo ? 'wide' : ''}`} role="dialog" aria-modal="true">{modal.n}</div>
+          <div ref={modalRef} tabIndex={-1} className={`modal ${modal.largo ? 'wide' : ''}`} role="dialog" aria-modal="true">{modal.n}</div>
+        </div>
+      )}
+      {pergunta && (
+        <div className="ov ov-top" onMouseDown={(e) => e.target === e.currentTarget && pergunta.responder(false)}>
+          <div className="modal pergunta" role="alertdialog" aria-modal="true" aria-labelledby="pergunta-t">
+            <div className="mb">
+              <h3 id="pergunta-t">{pergunta.titulo}</h3>
+              {pergunta.texto && <div className="muted">{pergunta.texto}</div>}
+            </div>
+            <div className="mf">
+              <button className="btn" onClick={() => pergunta.responder(false)}>{pergunta.cancelar ?? 'Voltar'}</button>
+              <button autoFocus className={`btn ${pergunta.perigo ? 'dan' : 'pri'}`} onClick={() => pergunta.responder(true)}>{pergunta.ok ?? 'Confirmar'}</button>
+            </div>
+          </div>
         </div>
       )}
       <div className="toasts" aria-live="polite">
@@ -61,6 +95,15 @@ export function MH({ titulo, sub }: { titulo: ReactNode; sub?: ReactNode }) {
     </div>
   )
 }
+
+/** Torna um elemento não-botão clicável também pelo teclado (Enter/Espaço) */
+export const clicavel = (fn: () => void) => ({
+  role: 'button' as const, tabIndex: 0, onClick: fn,
+  onKeyDown: (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() }
+  },
+})
 
 /* ---------------- etiquetas ---------------- */
 export function EspTag({ e }: { e?: Espaco }) {

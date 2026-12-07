@@ -12,8 +12,8 @@
   --surface-3: #e3ebe9;
   --ink: #0c2a28;
   --ink-2: #33504d;
-  --muted: #5f7774;
-  --faint: #93a6a3;
+  --muted: #4d6461;
+  --faint: #5b6f6c;
   --line: #dde6e4;
   --line-2: #cbd8d5;
 
@@ -519,3 +519,81 @@ tr.total td { border-bottom: 0; background: var(--bg); }
   .pauta { padding: 0; max-width: none; }
   .pauta .thumbs img { width: 120px; height: 120px; }
 }
+
+/* ---------------- diálogo de confirmação ---------------- */
+.ov.ov-top { z-index: 70; align-items: center; }
+.modal.pergunta { width: min(420px, 100%); }
+.modal.pergunta h3 { margin: 0; font-size: 18px; }
+.modal:focus { outline: none; }
+.notif.sem-link { cursor: default; }
+
+/* ---------------- busca ---------------- */
+.busca-campo { display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--muted); margin-bottom: 14px; }
+.busca-campo:focus-within { border-color: var(--brand-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 22%, transparent); }
+.busca-campo input { flex: 1; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; padding: 12px 0; color: var(--ink); min-width: 0; }
+.busca-item { cursor: pointer; border-radius: 10px; }
+.busca-item:hover, .busca-item:focus-visible { background: var(--surface-2); }
+kbd { font: 700 11px/1 var(--font, inherit); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; background: var(--surface); color: var(--muted); }
+
+/* ---------------- fila sem sinal ---------------- */
+.fila-aviso { display: flex; align-items: center; gap: 10px; margin: 0 32px 12px; padding: 10px 14px; border-radius: 12px; background: #fff4dc; color: #6b4a00; border: 1px solid #f0d79a; font-size: 13px; }
+.mob-body .fila-aviso { margin: 0; }
+
+/* ---------------- gestão no celular: menu de baixo ---------------- */
+.adm-tabs { display: none; }
+.menu-mais { display: flex; flex-direction: column; }
+.menu-mais a, .menu-mais button { display: flex; align-items: center; gap: 12px; padding: 13px 4px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: 15px; font-weight: 650; color: var(--ink); text-decoration: none; cursor: pointer; text-align: left; }
+.menu-mais > :first-child { border-top: 0; }
+.menu-mais a.on { color: var(--brand); }
+.menu-mais svg { color: var(--muted); flex: none; }
+.menu-mais a.on svg { color: var(--brand); }
+
+@media (max-width: 860px) {
+  .app > .side { display: none; }
+  .adm-tabs {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .adm-tabs a, .adm-tabs button { flex: 1; min-width: 0; border: 0; background: none; padding: 9px 2px 10px; font: inherit; font-weight: 700; font-size: 11px; color: var(--muted); text-decoration: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+  .adm-tabs a span:not(.n), .adm-tabs button span:not(.n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .adm-tabs .on { color: var(--brand); }
+  .adm-tabs .on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--brand); }
+  .adm-tabs .n { position: absolute; top: 4px; left: calc(50% + 6px); background: var(--danger); color: #fff; border-radius: 99px; font-size: 10px; padding: 0 5px; line-height: 16px; }
+  .content { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .top { gap: 6px; }
+  .top .nova .nova-txt { display: none; }
+  .top .nova { padding: 8px 10px; }
+  .fila-aviso { margin: 0 16px 12px; }
+  .notif-pop { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; max-height: calc(100dvh - 160px); }
+}
+
+/* ---------------- agenda: arrastar e "a agendar" ---------------- */
+.chip.drag { cursor: grab; }
+.chip.drag:active { cursor: grabbing; }
+.ag .cell.over { background: color-mix(in srgb, var(--brand-2) 16%, var(--surface)); box-shadow: inset 0 0 0 2px var(--brand-2); }
+.a-agendar { padding: 12px 14px; margin-bottom: 12px; }
+.a-agendar-t { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.a-agendar-l { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow: auto; }
+.a-agendar-l .chip { width: auto; max-width: 240px; }
+
+/* ---------------- agenda no celular: um dia por vez ---------------- */
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.dia { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; }
+.dia small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.dia b { font-size: 17px; line-height: 1.1; }
+.dia i { font-style: normal; font-size: 10px; font-weight: 800; min-height: 14px; color: var(--brand); }
+.dia.hoje { border-color: var(--brand-2); }
+.dia.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.dia.on small, .dia.on i { color: #e3f7f6; }
+.dia-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.dia-esp { padding: 8px 12px; margin-bottom: 10px; }
+.dia-esp-t { display: flex; align-items: center; gap: 8px; padding: 4px 0 6px; }
+.dia-esp summary { cursor: pointer; padding: 6px 0; }
+.dia-t { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.dia-t b { display: block; font-size: 14px; }
+.dia-t small { color: var(--muted); font-size: 12px; }
+.dia-t.done { opacity: .55; }
+.dia-t.done b { text-decoration: line-through; }
+.dia-t.conf b { color: var(--danger); }
+.red-ic { color: var(--danger); flex: none; }
