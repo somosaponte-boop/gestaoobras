@@ -647,5 +647,6 @@ kbd { font: 700 11px/1 var(--font, inherit); padding: 3px 6px; border-radius: 6p
 @media (max-width: 520px) {
   .demo-pessoas { grid-template-columns: 1fr; }
   .faixa-demo { flex-wrap: wrap; }
+  .faixa-demo .pt { display: none; }
   .faixa-demo .grow { flex-basis: 100%; }
 }
