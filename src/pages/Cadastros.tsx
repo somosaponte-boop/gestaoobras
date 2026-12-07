@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { addDays, startOfWeek } from 'date-fns'
-import { Box, CalendarDays, Copy, KeyRound, MessageCircle, Pencil, Plus, Send, X } from 'lucide-react'
+import { Box, Bug, CalendarDays, Copy, KeyRound, MessageCircle, Pencil, Plus, Send, X } from 'lucide-react'
 import Layout from '../components/Layout'
-import { useBase, useCodigosPendentes } from '../lib/dados'
+import { useBase, useCodigosPendentes, useErros, type Base } from '../lib/dados'
+import { supabase } from '../lib/supabase'
+import { VERSAO } from '../lib/erros'
 import { useAcoes } from '../lib/acoes'
 import { useAuth } from '../auth'
-import { DIAS, dinheiro, hojeISO, iso } from '../lib/format'
+import { DIAS, dinheiro, haQuanto, hojeISO, iso } from '../lib/format'
 import { GRUPOS_RUA, PAPEIS, VINCULOS, conflitos, periodoTxt, naTarefa, noDia } from '../lib/regras'
 import { Alerta, BotaoAcao, Carregando, EspTag, Vazio, useUI, clicavel } from '../components/ui'
 import { PessoaForm } from '../components/modais'
@@ -160,7 +163,49 @@ export function Config() {
             ? <p className="small muted">Os códigos de acesso são enviados automaticamente pelo número oficial da igreja.</p>
             : <p className="small muted">Ainda sem número oficial. Quando alguém pede para entrar, o código aparece em <b>Equipe</b> para a Gestão repassar (botão "Enviar" abre o WhatsApp com a mensagem pronta).</p>}
         </div>
+
+        <ErrosApp b={b} />
       </div>
     </Layout>
+  )
+}
+
+/** Erros que aconteceram no aparelho de alguém (o mesmo erro da mesma pessoa vira uma linha só) */
+function ErrosApp({ b }: { b: Base }) {
+  const { tem } = useAuth()
+  const { toast } = useUI()
+  const qc = useQueryClient()
+  const erros = useErros(tem('gestao'))
+  const [aberto, setAberto] = useState<number | null>(null)
+  if (!tem('gestao')) return null
+  const lista = erros.data ?? []
+  const resolver = async (ids: number[]) => {
+    const { error } = await supabase.from('erros_app').delete().in('id', ids)
+    if (error) return toast('Não foi possível apagar.', true)
+    qc.invalidateQueries({ queryKey: ['erros'] })
+    toast(ids.length > 1 ? 'Lista limpa' : 'Marcado como resolvido')
+  }
+  return (
+    <div className="card pad">
+      <div className="sec-h"><h2>Erros do app</h2>{lista.length ? <span className="tag amber">{lista.length}</span> : <span className="tag green">Nenhum</span>}
+        <div className="spacer" />{lista.length > 1 && <button className="btn sm ghost" onClick={() => resolver(lista.map((e) => e.id))}>Limpar tudo</button>}</div>
+      <p className="small muted" style={{ marginTop: 0 }}>Quando uma tela quebra no aparelho de alguém, fica registrado aqui (por 30 dias). Versão no ar: <b>{VERSAO}</b>.</p>
+      {erros.isLoading && <div className="small muted">Carregando…</div>}
+      {!erros.isLoading && !lista.length && <Vazio>Nenhum erro registrado.</Vazio>}
+      {lista.slice(0, 30).map((e) => (
+        <div className="erro-item" key={e.id}>
+          <div className="row" style={{ alignItems: 'flex-start' }}>
+            <Bug size={16} style={{ color: 'var(--danger)', flex: 'none', marginTop: 2 }} />
+            <div className="grow">
+              <b>{e.mensagem}</b>
+              <div className="small muted">{b.pessoa(e.pessoa_id)?.nome ?? 'Alguém'} · {e.rota ?? '—'} · {e.vezes > 1 ? `${e.vezes} vezes, última ` : ''}{haQuanto(e.ultimo)}{e.versao && e.versao !== VERSAO ? ` · versão antiga (${e.versao})` : ''}</div>
+              {aberto === e.id && <pre>{(e.pilha ?? 'Sem detalhes.') + (e.agente ? '\n\n' + e.agente : '')}</pre>}
+            </div>
+            <button className="btn sm ghost" onClick={() => setAberto(aberto === e.id ? null : e.id)}>{aberto === e.id ? 'Fechar' : 'Detalhes'}</button>
+            <button className="btn sm ghost" title="Marcar como resolvido" aria-label="Marcar como resolvido" onClick={() => resolver([e.id])}><X size={14} /></button>
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }

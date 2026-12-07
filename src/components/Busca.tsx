@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Box, Search, Wrench } from 'lucide-react'
-import { useBase } from '../lib/dados'
+import { JANELA_DIAS, useBase } from '../lib/dados'
+import { supabase, type Tarefa } from '../lib/supabase'
 import { datasTxt, pessoasDa } from '../lib/regras'
 import { dinheiro } from '../lib/format'
 import { valorCompra } from '../lib/regras'
@@ -17,6 +19,22 @@ export function Busca() {
   const [q, setQ] = useState('')
   const termos = norm(q).split(/\s+/).filter((x) => x.length >= 2)
 
+  // Concluídas antigas (fora dos 90 dias carregados): procura no banco pelo título e descrição
+  const [qAtraso, setQAtraso] = useState('')
+  useEffect(() => { const t = setTimeout(() => setQAtraso(q), 400); return () => clearTimeout(t) }, [q])
+  const palavras = qAtraso.split(/\s+/).map((x) => x.replace(/[,()*%"\\.:]/g, '')).filter((x) => x.length >= 3)
+  const antigas = useQuery({
+    queryKey: ['tarefas', 'busca', palavras.join(' ')], enabled: palavras.length > 0, staleTime: 60_000,
+    queryFn: async () => {
+      let qr = supabase.from('tarefas').select('*').eq('status', 'concluida')
+        .lt('concluida_em', new Date(Date.now() - JANELA_DIAS * 864e5).toISOString().slice(0, 10))
+      for (const w of palavras) qr = qr.or(`titulo.ilike.*${w}*,descricao.ilike.*${w}*`)
+      const { data, error } = await qr.order('concluida_em', { ascending: false }).limit(15)
+      if (error) throw error
+      return data as Tarefa[]
+    },
+  })
+
   const res = useMemo(() => {
     if (!termos.length) return { tarefas: [], compras: [] }
     const bate = (txt: string) => { const n = norm(txt); return termos.every((t) => n.includes(t)) }
@@ -27,8 +45,10 @@ export function Busca() {
       // abertas primeiro, depois as mais recentes
       .sort((a, c) => Number(a.status === 'concluida') - Number(c.status === 'concluida') || c.created_at.localeCompare(a.created_at))
     const compras = b.compras.filter((c) => bate([c.itens, c.fornecedor ?? '', c.obs_financeiro ?? '', b.tarefa(c.tarefa_id)?.titulo ?? '', b.pessoa(c.solicitante_id)?.nome ?? ''].join(' ')))
-    return { tarefas: tarefas.slice(0, 25), compras: compras.slice(0, 15) }
-  }, [q, b.tarefas, b.compras]) // eslint-disable-line react-hooks/exhaustive-deps
+    const ja = new Set(tarefas.map((t) => t.id))
+    const velhas = (antigas.data ?? []).filter((t) => !ja.has(t.id) && !b.tarefa(t.id))
+    return { tarefas: [...tarefas.slice(0, 25), ...velhas], compras: compras.slice(0, 15) }
+  }, [q, b.tarefas, b.compras, antigas.data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

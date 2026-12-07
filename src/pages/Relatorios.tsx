@@ -3,7 +3,7 @@ import { format, startOfYear, subMonths } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Download } from 'lucide-react'
 import Layout from '../components/Layout'
-import { useBase } from '../lib/dados'
+import { useBase, usePeriodo } from '../lib/dados'
 import { dinheiro, hojeISO, iso, parse } from '../lib/format'
 import { valorCompra } from '../lib/regras'
 import { Carregando, EspTag, Vazio } from '../components/ui'
@@ -29,25 +29,29 @@ export default function Relatorios() {
   const hoje = hojeISO()
   const [de, setDe] = useState(iso(startOfYear(new Date())))
   const [ate, setAte] = useState(hoje)
-  if (b.carregando) return <Layout titulo="Relatórios"><Carregando /></Layout>
+  // o período pode ir além dos 90 dias carregados: busca à parte
+  const per = usePeriodo(de, ate)
+  if (b.carregando || per.isLoading) return <Layout titulo="Relatórios"><Carregando /></Layout>
+  const tarefas = per.data?.tarefas ?? b.tarefas, compras = per.data?.compras ?? b.compras
+  const tarefa = (id?: string | null) => tarefas.find((t) => t.id === id) ?? b.tarefa(id)
 
   const no = (ts?: string | null) => !!ts && ts.slice(0, 10) >= de && ts.slice(0, 10) <= ate
   const gestores = new Set(b.pessoas.filter((p) => p.papeis.includes('gestao')).map((p) => p.id))
 
   // Lançamentos de gasto no período
   const lancs: Lanc[] = [
-    ...b.compras.filter((c) => ['comprada', 'recebida', 'entregue'].includes(c.status) && no(c.comprado_em ?? c.updated_at)).map((c) => {
-      const t = b.tarefa(c.tarefa_id)
+    ...compras.filter((c) => ['comprada', 'recebida', 'entregue'].includes(c.status) && no(c.comprado_em ?? c.updated_at)).map((c) => {
+      const t = tarefa(c.tarefa_id)
       return { data: (c.comprado_em ?? c.updated_at).slice(0, 10), espaco_id: t?.espaco_id ?? '', tipo: 'Material' as const, descricao: c.itens + (c.fornecedor ? ` (${c.fornecedor})` : ''), tarefa: t?.titulo ?? '', valor: valorCompra(c) }
     }),
-    ...b.tarefas.filter((t) => t.servico_pago_em && no(t.servico_pago_em)).map((t) => ({
+    ...tarefas.filter((t) => t.servico_pago_em && no(t.servico_pago_em)).map((t) => ({
       data: t.servico_pago_em!.slice(0, 10), espaco_id: t.espaco_id, tipo: 'Mão de obra' as const,
       descricao: 'Serviço · ' + (b.pessoa(t.pessoa_id)?.nome ?? ''), tarefa: t.titulo, valor: Number(t.valor_servico ?? 0),
     })),
   ].sort((a, c) => a.data.localeCompare(c.data))
 
-  const feitas = b.tarefas.filter((t) => t.status === 'concluida' && !t.cancelada_em && no(t.concluida_em))
-  const reportados = b.tarefas.filter((t) => no(t.created_at) && !t.plano_id && t.created_by && !gestores.has(t.created_by))
+  const feitas = tarefas.filter((t) => t.status === 'concluida' && !t.cancelada_em && no(t.concluida_em))
+  const reportados = tarefas.filter((t) => no(t.created_at) && !t.plano_id && t.created_by && !gestores.has(t.created_by))
 
   const linhas = b.espacos.map((e) => {
     const l = lancs.filter((x) => x.espaco_id === e.id)

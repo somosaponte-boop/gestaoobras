@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Box, CalendarDays, ClipboardCheck, Clock, Gavel, Pencil, Plus, Route, Undo2, Users } from 'lucide-react'
 import Layout from '../components/Layout'
-import { useBase, type Base } from '../lib/dados'
+import { useBase, useConcluidasAntigas, useProjetoCompleto, type Base } from '../lib/dados'
 import { useAuth } from '../auth'
 import { dinheiro, hojeISO, primeiroNome, quando } from '../lib/format'
 import { COMPRA_ABERTA, ESTADOS, ORDEM_ESTADOS, compraAtrasada, conflitos, datasTxt, noDia, periodoTxt, pessoasDa, ultimoDia, valorCompra } from '../lib/regras'
@@ -11,15 +11,20 @@ import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI, clicave
 import { Conferir, ProjetoForm, TarefaDetalhe, TarefaForm } from '../components/modais'
 import type { Projeto, Tarefa } from '../lib/supabase'
 
+/** Andamento do projeto: contagens de todo o período vêm do banco (resumo_projetos);
+ *  ts = tarefas do projeto que estão carregadas (abertas e recentes) */
 export function progresso(b: Base, pid: string) {
   const ts = b.tarefas.filter((t) => t.projeto_id === pid)
-  const feitas = ts.filter((t) => t.status === 'concluida').length
-  return { ts, feitas, pct: ts.length ? Math.round((feitas / ts.length) * 100) : 0 }
+  const r = b.resumo(pid)
+  const total = r?.total ?? ts.length
+  const feitas = r?.feitas ?? ts.filter((t) => t.status === 'concluida').length
+  return { ts, total, feitas, pct: total ? Math.round((feitas / total) * 100) : 0 }
 }
-/** Material comprado + mão de obra paga */
+/** Material comprado + mão de obra paga, de todo o período */
 export const gasto = (b: Base, pid: string) =>
-  b.compras.filter((c) => b.tarefa(c.tarefa_id)?.projeto_id === pid && ['comprada', 'recebida', 'entregue'].includes(c.status)).reduce((a, c) => a + valorCompra(c), 0)
-  + b.tarefas.filter((t) => t.projeto_id === pid && t.servico_pago_em).reduce((a, t) => a + Number(t.valor_servico ?? 0), 0)
+  b.resumo(pid)?.gasto ?? (
+    b.compras.filter((c) => b.tarefa(c.tarefa_id)?.projeto_id === pid && ['comprada', 'recebida', 'entregue'].includes(c.status)).reduce((a, c) => a + valorCompra(c), 0)
+    + b.tarefas.filter((t) => t.projeto_id === pid && t.servico_pago_em).reduce((a, t) => a + Number(t.valor_servico ?? 0), 0))
 
 /* ====================================================================== */
 export function Painel() {
@@ -139,7 +144,7 @@ export function Painel() {
                   return (
                     <tr className="click" key={p.id} {...clicavel(() => nav('/projetos/' + p.id))}>
                       <td><b>{p.nome}</b></td><td><EspTag e={e} /></td>
-                      <td><div className="row"><div className="prog grow" style={{ '--c': e?.cor } as React.CSSProperties}><i style={{ width: g.pct + '%' }} /></div><span className="small muted">{g.feitas}/{g.ts.length}</span></div></td>
+                      <td><div className="row"><div className="prog grow" style={{ '--c': e?.cor } as React.CSSProperties}><i style={{ width: g.pct + '%' }} /></div><span className="small muted">{g.feitas}/{g.total}</span></div></td>
                       <td>{p.prazo ? quando(p.prazo, false) : '—'}</td>
                       <td>{dinheiro(gasto(b, p.id))} <span className="muted">/ {p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</span></td>
                     </tr>
@@ -177,12 +182,16 @@ export function Tarefas() {
   const fEsp = sp.get('espaco') ?? ''
   const fProj = sp.get('projeto') ?? ''
   const [concl, setConcl] = useState(false)
+  const antigas = useConcluidasAntigas(concl)
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }) }
   if (b.carregando) return <Layout titulo="Tarefas"><Carregando /></Layout>
   const hoje = hojeISO()
   const ids = new Set(conflitos(b.tarefas, b.espacos, hoje).flatMap((c) => c.tarefas.map((t) => t.id)))
   const limite = new Date(Date.now() - 14 * 864e5).toISOString()
-  const f = b.tarefas.filter((t) => (!fEsp || t.espaco_id === fEsp) && (!fProj || (fProj === 'avulsa' ? !t.projeto_id : t.projeto_id === fProj)))
+  // com "todas as concluídas", soma as antigas (fora da janela de 90 dias), sem repetir
+  const ids0 = new Set(b.tarefas.map((t) => t.id))
+  const todas = concl ? [...b.tarefas, ...(antigas.data?.pages.flat() ?? []).filter((t) => !ids0.has(t.id))] : b.tarefas
+  const f = todas.filter((t) => (!fEsp || t.espaco_id === fEsp) && (!fProj || (fProj === 'avulsa' ? !t.projeto_id : t.projeto_id === fProj)))
   return (
     <Layout titulo="Tarefas">
       <div className="toolbar">
@@ -207,6 +216,13 @@ export function Tarefas() {
         })}
       </div>
       {!concl && <p className="small muted" style={{ marginTop: 8 }}>Concluídas: mostrando as dos últimos 14 dias.</p>}
+      {concl && (
+        <div className="row" style={{ marginTop: 10, gap: 10 }}>
+          {antigas.hasNextPage && <button className="btn sm" disabled={antigas.isFetchingNextPage} onClick={() => antigas.fetchNextPage()}>{antigas.isFetchingNextPage ? 'Carregando…' : 'Carregar concluídas mais antigas'}</button>}
+          {antigas.isLoading && <span className="small muted">Carregando histórico…</span>}
+          {!antigas.isLoading && !antigas.hasNextPage && <span className="small muted">Todo o histórico de concluídas está na tela.</span>}
+        </div>
+      )}
     </Layout>
   )
 }
@@ -247,7 +263,7 @@ export function Projetos() {
               {p.descricao && <div className="small muted">{p.descricao}</div>}
               <div className="prog"><i style={{ width: g.pct + '%' }} /></div>
               <div className="stats">
-                <div><b>{g.pct}%</b>concluído</div><div><b>{g.feitas}/{g.ts.length}</b>tarefas</div>
+                <div><b>{g.pct}%</b>concluído</div><div><b>{g.feitas}/{g.total}</b>tarefas</div>
                 <div><b>{dinheiro(gasto(b, p.id))}</b>de {p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</div>
                 <div><b>{p.prazo ? quando(p.prazo, false) : '—'}</b>prazo</div>
               </div>
@@ -266,11 +282,14 @@ export function ProjetoDetalhe() {
   const { tem } = useAuth()
   const { abrir } = useUI()
   const p = b.projeto(id) as Projeto | undefined
-  if (b.carregando) return <Layout titulo="Projeto"><Carregando /></Layout>
+  const todo = useProjetoCompleto(p?.id)
+  if (b.carregando || todo.isLoading) return <Layout titulo="Projeto"><Carregando /></Layout>
   if (!p) return <Layout titulo="Projeto"><Vazio>Projeto não encontrado.</Vazio></Layout>
   const g = progresso(b, p.id), e = b.esp(p.espaco_id)
-  const cs = b.compras.filter((c) => g.ts.some((t) => t.id === c.tarefa_id))
-  const ordenadas = [...g.ts].sort((a, c) => ORDEM_ESTADOS.indexOf(a.status as never) - ORDEM_ESTADOS.indexOf(c.status as never))
+  // todas as tarefas do projeto (inclusive antigas); se a busca falhar, fica com as carregadas
+  const tsProj = todo.data?.tarefas ?? g.ts
+  const cs = todo.data?.compras ?? b.compras.filter((c) => g.ts.some((t) => t.id === c.tarefa_id))
+  const ordenadas = [...tsProj].sort((a, c) => ORDEM_ESTADOS.indexOf(a.status as never) - ORDEM_ESTADOS.indexOf(c.status as never))
   return (
     <Layout titulo="Projeto">
       <Link to="/projetos" className="btn sm ghost" style={{ marginBottom: 10 }}><ArrowLeft size={14} />Projetos</Link>
@@ -280,7 +299,7 @@ export function ProjetoDetalhe() {
         {p.descricao && <div className="muted">{p.descricao}</div>}
         <div className="prog" style={{ '--c': e?.cor } as React.CSSProperties}><i style={{ width: g.pct + '%' }} /></div>
         <div className="stats">
-          <div><b>{g.pct}%</b>concluído</div><div><b>{g.feitas}/{g.ts.length}</b>tarefas</div>
+          <div><b>{g.pct}%</b>concluído</div><div><b>{g.feitas}/{g.total}</b>tarefas</div>
           <div><b>{dinheiro(gasto(b, p.id))}</b>gasto (material + mão de obra)</div><div><b>{p.orcamento ? dinheiro(Number(p.orcamento)) : '—'}</b>orçamento</div>
           <div><b>{p.prazo ? quando(p.prazo, false) : '—'}</b>prazo final</div>
         </div>
@@ -297,7 +316,7 @@ export function ProjetoDetalhe() {
               </tr>
             ))}
           </tbody></table>
-          {!g.ts.length && <Vazio>Nenhuma tarefa ainda.</Vazio>}
+          {!tsProj.length && <Vazio>Nenhuma tarefa ainda.</Vazio>}
         </div>
         <div className="card pad">
           <div className="sec-h"><h2>Compras do projeto</h2></div>

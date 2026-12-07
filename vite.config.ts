@@ -8,6 +8,8 @@ const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
   base,
+  // versão (commit) gravada junto com os erros do app
+  define: { __VERSAO__: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)) },
   plugins: [
     react(),
     tailwindcss(),

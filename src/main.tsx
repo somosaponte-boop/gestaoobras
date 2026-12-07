@@ -7,8 +7,11 @@ import { UIProvider } from './components/ui'
 import App from './App'
 import './index.css'
 import { capturarInstalacao } from './lib/instalar'
+import { capturarErrosGlobais } from './lib/erros'
+import Falha from './components/Falha'
 
 capturarInstalacao()
+capturarErrosGlobais()
 
 // Quando sai versão nova, o service worker assume e a página recarrega uma vez
 if ('serviceWorker' in navigator) {
@@ -29,7 +32,9 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
         <AuthProvider>
           <UIProvider>
-            <App />
+            <Falha>
+              <App />
+            </Falha>
           </UIProvider>
         </AuthProvider>
       </BrowserRouter>

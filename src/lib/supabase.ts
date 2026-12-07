@@ -35,6 +35,8 @@ export type Notificacao = Tab['notificacoes']['Row']
 export type TarefaInsert = Tab['tarefas']['Insert']
 export type CompraUpdate = Tab['compras']['Update']
 export type Plano = Tab['planos_manutencao']['Row']
+export type ErroApp = Tab['erros_app']['Row']
+export type ResumoProjeto = Database['public']['Views']['resumo_projetos']['Row']
 export type PlanoInsert = Tab['planos_manutencao']['Insert']
 
 /** Chama uma Edge Function pública (login) e devolve o JSON ou lança a mensagem de erro em português */

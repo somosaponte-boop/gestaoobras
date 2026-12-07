@@ -1,23 +1,70 @@
-# Publica o site no GitHub Pages a cada push na main
-name: Publicar
+# A cada push: testa tudo; na main, aplica as migrações pendentes no banco e publica o site.
+# Se um teste falhar, nada é aplicado nem publicado.
+name: Testar e publicar
 
 on:
   push:
-    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Nunca interromper no meio (uma migração pela metade é pior que esperar)
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  publicar:
+  testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos (TypeScript)
+        run: npm run typecheck
+      - name: Testes do front (regras da agenda)
+        run: npm test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      # Banco novo, criado do zero só com as migrações do repositório:
+      # se alguma migração não roda limpa, o teste para aqui
+      - name: Banco de teste a partir das migrações
+        run: supabase start -x gotrue,realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Testes do banco (regras de negócio e segurança)
+        run: npm run test:banco
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
+  migrar:
+    needs: testes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      # Aplica só as migrações que ainda não estão no banco de produção
+      - name: Migrações pendentes no banco de produção
+        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+
+  publicar:
+    needs: migrar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

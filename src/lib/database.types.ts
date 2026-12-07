@@ -9,6 +9,19 @@ export type Database = {
   }
   "public": {
           Tables: {
+            "erros_app": {
+                  Row: {
+                    "agente": string | null,"id": number,"mensagem": string,"pessoa_id": string | null,"pilha": string | null,"primeiro": string,"rota": string | null,"ultimo": string,"versao": string | null,"vezes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agente"?: string | null,"id"?: never,"mensagem": string,"pessoa_id"?: string | null,"pilha"?: string | null,"primeiro"?: string,"rota"?: string | null,"ultimo"?: string,"versao"?: string | null,"vezes"?: number
+                  }
+                  Update: {
+                    "agente"?: string | null,"id"?: never,"mensagem"?: string,"pessoa_id"?: string | null,"pilha"?: string | null,"primeiro"?: string,"rota"?: string | null,"ultimo"?: string,"versao"?: string | null,"vezes"?: number
+                  }
+                  Relationships: []
+                },
             "anexos": {
                   Row: {
                     "autor_id": string | null,"compra_id": string | null,"created_at": string,"id": string,"path": string,"tarefa_id": string | null,"tipo": string
@@ -418,9 +431,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "resumo_projetos": {
+                  Row: { "feitas": number | null,"gasto": number | null,"projeto_id": string | null,"total": number | null }
+                  Relationships: []
+                }
           }
           Functions: {
+            "registrar_erro":
+{ Args: { "p_mensagem": string,"p_pilha"?: string,"p_rota"?: string,"p_agente"?: string,"p_versao"?: string }; Returns: undefined
+                           },
             "atualizar_meu_whatsapp":
 { Args: { "p_whatsapp": string }; Returns: undefined
                            },

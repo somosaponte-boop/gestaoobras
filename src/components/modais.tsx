@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Ban, Box, CalendarDays, Camera, Check, ClipboardCheck, FileText, Play, Route, Trash2, Undo2, Users, AlertTriangle, MessageSquarePlus, Wallet } from 'lucide-react'
 import { differenceInCalendarDays } from 'date-fns'
-import { useBase, useHistorico } from '../lib/dados'
+import { useBase, useHistorico, useTarefaCompleta } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
 import { useAuth } from '../auth'
 import { supabase, type Compra, type Pessoa, type Projeto, type Tarefa } from '../lib/supabase'
@@ -103,11 +103,12 @@ export function TarefaDetalhe({ id }: { id: string }) {
   const ac = useAcoes()
   const hist = useHistorico(id).data ?? []
   const [nota, setNota] = useState('')
-  const t = b.tarefa(id)
+  // pode ser uma tarefa antiga, fora do que fica carregado: busca à parte
+  const { t, cs, carregando } = useTarefaCompleta(b, id)
+  if (carregando) return <><MH titulo="Tarefa" /><div className="mb"><div className="empty">Carregando…</div></div></>
   if (!t) return <><MH titulo="Tarefa" /><div className="mb"><div className="empty">Tarefa não encontrada ou sem permissão.</div></div></>
   const e = b.esp(t.espaco_id)
   const p = b.pessoa(t.pessoa_id)
-  const cs = b.comprasDa(t.id)
   const gestao = tem('gestao')
   const minha = naTarefa(t, eu?.id)
   const fin = tem('financeiro') || gestao

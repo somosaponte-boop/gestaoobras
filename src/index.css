@@ -597,3 +597,12 @@ kbd { font: 700 11px/1 var(--font, inherit); padding: 3px 6px; border-radius: 6p
 .dia-t.done b { text-decoration: line-through; }
 .dia-t.conf b { color: var(--danger); }
 .red-ic { color: var(--danger); flex: none; }
+
+/* ---------------- falha de tela e erros do app ---------------- */
+.falha { min-height: 60dvh; display: grid; place-items: center; padding: 24px; }
+.falha .card { max-width: 440px; }
+.falha h2 { margin: 0 0 6px; }
+.erro-item { border-top: 1px solid var(--line); padding: 10px 0; }
+.erro-item:first-child { border-top: 0; }
+.erro-item b { word-break: break-word; }
+.erro-item pre { white-space: pre-wrap; word-break: break-word; font-size: 11px; background: var(--surface-2); padding: 8px; border-radius: 8px; max-height: 220px; overflow: auto; margin: 6px 0 0; }
