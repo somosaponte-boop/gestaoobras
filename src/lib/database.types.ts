@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"config": {
                   Row: {
-                    "id": number,"limite_conselho": number,"whatsapp_ativo": boolean
+                    "id": number,"limite_conselho": number,"modo_demo": boolean,"whatsapp_ativo": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: number,"limite_conselho"?: number,"whatsapp_ativo"?: boolean
+                    "id"?: number,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
                   }
                   Update: {
-                    "id"?: number,"limite_conselho"?: number,"whatsapp_ativo"?: boolean
+                    "id"?: number,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
                   }
                   Relationships: [
                     
@@ -289,14 +289,14 @@ isOneToOne: false
                   ]
                 },"pessoas": {
                   Row: {
-                    "ativo": boolean,"created_at": string,"empresa": string | null,"espaco_fixo": string | null,"especialidade": string | null,"id": string,"nome": string,"onboarding_em": string | null,"papeis": (string)[],"user_id": string | null,"vinculo": string,"whatsapp": string | null
+                    "ativo": boolean,"created_at": string,"demo": boolean,"empresa": string | null,"espaco_fixo": string | null,"especialidade": string | null,"id": string,"nome": string,"onboarding_em": string | null,"papeis": (string)[],"perfil_demo": string | null,"user_id": string | null,"vinculo": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome": string,"onboarding_em"?: string | null,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"created_at"?: string,"demo"?: boolean,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome": string,"onboarding_em"?: string | null,"papeis"?: (string)[],"perfil_demo"?: string | null,"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "ativo"?: boolean,"created_at"?: string,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome"?: string,"onboarding_em"?: string | null,"papeis"?: (string)[],"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
+                    "ativo"?: boolean,"created_at"?: string,"demo"?: boolean,"empresa"?: string | null,"espaco_fixo"?: string | null,"especialidade"?: string | null,"id"?: string,"nome"?: string,"onboarding_em"?: string | null,"papeis"?: (string)[],"perfil_demo"?: string | null,"user_id"?: string | null,"vinculo"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -498,6 +498,9 @@ isOneToOne: false
                            },
 "conferir_tarefa":
 { Args: { "p_obs"?: string,"p_ok": boolean,"p_tarefa": string }; Returns: undefined
+                           },
+"demo_restaurar":
+{ Args: never; Returns: undefined
                            },
 "conflitos_tarefa":
 { Args: { "p_data": string,"p_data_fim": string,"p_espaco": string,"p_fim": string,"p_ignorar"?: string,"p_ini": string,"p_periodo": string,"p_pessoa": string }; Returns: {

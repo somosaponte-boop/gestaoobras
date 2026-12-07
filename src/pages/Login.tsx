@@ -3,6 +3,7 @@ import { ArrowLeft, MessageCircle, Search, ShieldCheck } from 'lucide-react'
 import { funcao, supabase } from '../lib/supabase'
 import { iniciais } from '../lib/format'
 import { Alerta } from '../components/ui'
+import { EntradaDemo, usePessoasDemo } from '../components/Demo'
 
 type P = { id: string; nome: string }
 type Envio = { canal: 'whatsapp' | 'gestao'; final_whatsapp: string | null; validade_min: number; repetido?: boolean }
@@ -25,6 +26,9 @@ export default function Login() {
   const [ocupado, setOcupado] = useState(false)
 
   const [convite, setConvite] = useState(() => new URLSearchParams(location.search).get('convite'))
+  const demo = usePessoasDemo()
+  const [comCodigo, setComCodigo] = useState(false)
+  const verDemo = !!demo && !comCodigo && !convite
 
   // Busca no servidor a partir de 3 letras (a lista completa da equipe não fica pública)
   const termo = busca.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, '').length
@@ -75,12 +79,13 @@ export default function Login() {
         <div style={{ position: 'relative', zIndex: 1 }}>
           <h1>Obras e manutenção, num lugar só.</h1>
           <p>Agenda da equipe sem conflitos, pedidos de material do pedido até a chegada, e cada espaço em dia.</p>
+          {verDemo && <p className="demo-nota">Esta é uma demonstração com pessoas reais da equipe e dados fictícios: tarefas, compras, projetos e avisos de exemplo, com as datas de hoje. Nada aqui é real, e os dados voltam ao original toda madrugada.</p>}
         </div>
         <div className="espacos">{ESPACOS.map(([n, c]) => <span key={n}><i style={{ '--c': c } as React.CSSProperties} />{n}</span>)}</div>
       </div>
 
-      <div className="form">
-        {convite ? (
+      <div className={`form ${verDemo ? 'larga' : ''}`}>
+        {verDemo ? <EntradaDemo pessoas={demo} usarCodigo={() => setComCodigo(true)} /> : demo === null && !convite ? <div style={{ alignItems: 'center' }}><div className="spin" /></div> : convite ? (
           <div style={{ alignItems: 'center', textAlign: 'center' }}>
             <div className="spin" style={{ width: 28, height: 28 }} />
             <h2>Entrando…</h2>
@@ -125,6 +130,7 @@ export default function Login() {
               <MessageCircle size={18} />{ocupado ? 'Enviando…' : 'Receber código'}
             </button>
             <p className="small faint" style={{ margin: 0 }}>Seu nome não aparece? Peça à Gestão para cadastrar você.</p>
+            {demo && <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => setComCodigo(false)}><ArrowLeft size={14} />Voltar para a demonstração</button>}
           </div>
         ) : (
           <div>

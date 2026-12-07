@@ -11,6 +11,7 @@ import { Concluir, Iniciar, NaoConsegui, PedirMaterial, QualChegou, Reportar, Ta
 import type { Tarefa } from '../lib/supabase'
 import { AvisosCelular } from '../components/AvisosCelular'
 import { ListaAvisos } from '../components/Layout'
+import { FaixaDemo } from '../components/Demo'
 import { FilaAviso } from '../components/FilaAviso'
 
 type Aba = 'hoje' | 'semana' | 'material' | 'avisos'
@@ -112,6 +113,7 @@ export default function Profissional() {
   ]
   return (
     <div className="mob">
+      <FaixaDemo />
       <div className="mob-top">
         <div className="row">
           <div className="grow">

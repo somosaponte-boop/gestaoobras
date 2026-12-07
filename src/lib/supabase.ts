@@ -11,7 +11,7 @@ export const supabase = createClient<Database>(url, key, {
 type Tab = Database['public']['Tables']
 
 /** Colunas de pessoas que todos podem ler (o WhatsApp vem de contatos_equipe, só para a equipe administrativa) */
-export const PESSOA_COLS = 'id,user_id,nome,especialidade,vinculo,empresa,espaco_fixo,papeis,ativo,created_at,onboarding_em'
+export const PESSOA_COLS = 'id,user_id,nome,especialidade,vinculo,empresa,espaco_fixo,papeis,ativo,created_at,onboarding_em,perfil_demo,demo'
 
 /** Junta o WhatsApp (quando a pessoa logada pode ver) aos cadastros */
 export async function comContatos<T extends { id: string }>(lista: T[]): Promise<(T & { whatsapp: string | null })[]> {

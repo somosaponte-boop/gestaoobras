@@ -12,6 +12,7 @@ import { TarefaForm } from './modais'
 import { AvisosCelular } from './AvisosCelular'
 import { Busca } from './Busca'
 import { FilaAviso } from './FilaAviso'
+import { FaixaDemo } from './Demo'
 
 type Item = { to: string; label: string; icon: ReactNode; badge?: number; red?: boolean }
 
@@ -91,6 +92,7 @@ export default function Layout({ titulo, acao, children }: { titulo: string; aca
         </div>
       </aside>
       <main>
+        <FaixaDemo />
         <div className="top">
           <div>
             <h1>{titulo}</h1>
