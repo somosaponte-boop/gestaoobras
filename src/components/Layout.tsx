@@ -13,6 +13,7 @@ import { AvisosCelular } from './AvisosCelular'
 import { Busca } from './Busca'
 import { FilaAviso } from './FilaAviso'
 import { FaixaDemo } from './Demo'
+import { BotaoTutorial } from './Tutorial'
 
 type Item = { to: string; label: string; icon: ReactNode; badge?: number; red?: boolean }
 
@@ -108,6 +109,7 @@ export default function Layout({ titulo, acao, children }: { titulo: string; aca
         {pop && <Avisos fechar={() => setPop(false)} codigos={codigos.length} />}
         <div className="content" key={loc.pathname}>{children}</div>
       </main>
+      <BotaoTutorial />
       <nav className="adm-tabs" aria-label="Navegação principal">
         {principais.map((i) => (
           <NavLink key={i.to} to={i.to} className={({ isActive }) => (isActive || (i.to === '/projetos' && loc.pathname.startsWith('/projetos')) ? 'on' : '')}>

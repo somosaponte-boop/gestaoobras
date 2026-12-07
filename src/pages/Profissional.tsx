@@ -12,6 +12,7 @@ import type { Tarefa } from '../lib/supabase'
 import { AvisosCelular } from '../components/AvisosCelular'
 import { ListaAvisos } from '../components/Layout'
 import { FaixaDemo } from '../components/Demo'
+import { BotaoTutorial } from '../components/Tutorial'
 import { FilaAviso } from '../components/FilaAviso'
 
 type Aba = 'hoje' | 'semana' | 'material' | 'avisos'
@@ -129,6 +130,7 @@ export default function Profissional() {
         {corpo}
         <button className="btn" style={{ marginTop: 8 }} onClick={() => abrir(<Reportar />)}><AlertTriangle size={15} />Reportar um problema</button>
       </div>
+      <BotaoTutorial />
       <nav className="mob-tabs">
         {abas.map(([k, l, ic, n]) => <button key={k} className={aba === k ? 'on' : ''} onClick={() => { setAba(k); window.scrollTo(0, 0) }}>{ic}{l}{!!n && <span className="n">{n}</span>}</button>)}
       </nav>
