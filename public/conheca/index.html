@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="sem-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obras · A Ponte — obras e manutenção num lugar só</title>
+<meta name="description" content="O sistema de obras e manutenção dos espaços da A Ponte: pedidos, agenda da equipe, material, conferência e custos num lugar só. Experimente sem login.">
+<meta name="theme-color" content="#0a2422">
+<meta property="og:title" content="Obras · A Ponte">
+<meta property="og:description" content="Cada pedido de serviço com dono, data e custo. Experimente a demonstração sem login.">
+<meta property="og:image" content="img/poster.jpg">
+<link rel="icon" href="../ponte-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="conheca.css">
+<script>document.documentElement.classList.replace('sem-js', 'js')</script>
+</head>
+<body>
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></symbol>
+    <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-caixa" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-zerar" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-brilho" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
+  </defs>
+</svg>
+<style>.i, .btn svg, .dmb svg, .aviso-voa svg, .painel-f li svg, .dm-alerta svg, .zerar svg, .toast-cel svg, .dm-parabens svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }</style>
+
+<div id="pre" aria-hidden="true">
+  <div class="miolo">
+    <img class="logo" src="img/ponte-h-white.svg" alt="">
+    <div class="pontos"><i style="--c:var(--pbv)"></i><i style="--c:var(--pat)"></i><i style="--c:var(--ptb)"></i><i style="--c:var(--pra)"></i><i style="--c:var(--tra)"></i><i style="--c:var(--pcf)"></i></div>
+    <div class="msg">Abrindo os espaços…</div>
+  </div>
+  <div class="num">0</div>
+  <div class="cortina"></div>
+</div>
+<div id="progresso"></div>
+<div id="cursor"><span></span></div>
+<div class="grao" aria-hidden="true"></div>
+<canvas id="confete" aria-hidden="true"></canvas>
+
+<header id="nav">
+  <div class="barra">
+    <a class="marca" href="#topo" data-cursor="link"><img src="img/ponte-h-white.svg" alt="A Ponte"><small>Obras e manutenção</small></a>
+    <nav class="links" aria-label="Seções">
+      <a href="#caminho">Como funciona</a>
+      <a href="#demo">Experimente</a>
+      <a href="#funcoes">Para cada função</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <a class="btn pri peq mag" href="../" data-cursor="Entrar">Entrar no sistema <svg class="seta"><use href="#i-seta"/></svg></a>
+    <button class="menu" aria-label="Abrir menu" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+<div id="gaveta" aria-hidden="true">
+  <a href="#caminho">Como funciona</a>
+  <a href="#demo">Experimente</a>
+  <a href="#funcoes">Para cada função</a>
+  <a href="#faq">Perguntas</a>
+  <a class="btn pri" href="../">Entrar no sistema</a>
+</div>
+
+<main id="principal">
+
+<!-- ============ TOPO ============ -->
+<section id="topo">
+  <div class="grade"></div>
+  <svg id="rede" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="wrap conteudo">
+    <span class="olho rv">Obras e manutenção · A Ponte</span>
+    <h1 class="dividir">Cada serviço com <em>dono, data</em> e custo.</h1>
+    <p class="sub rv">Pedidos, agenda da equipe, material, conferência e pagamento dos 6 espaços da Ponte. Tudo num lugar só, no computador e no celular.</p>
+    <div class="acoes rv">
+      <a class="btn pri mag" href="#demo" data-cursor="Testar">Experimente agora, sem login <svg class="seta"><use href="#i-seta"/></svg></a>
+      <a class="btn sec mag" href="#video" data-cursor="Assistir"><svg><use href="#i-play"/></svg> Ver em 1 minuto</a>
+    </div>
+  </div>
+  <div class="palco" data-prof>
+    <div class="tela" data-z="10"><img src="img/g-painel.jpg" alt="Painel da Gestão com as tarefas do dia, conflitos de agenda e quem está em cada espaço" fetchpriority="high"></div>
+    <div class="cel" data-z="40"><img src="img/p-hoje.jpg" alt="App da equipe de campo mostrando as tarefas de hoje"></div>
+    <div class="aviso-voa" id="av1" data-z="60"><div class="ic" style="--c:var(--ok)"><svg><use href="#i-cam"/></svg></div><div><b>Concluída com foto</b><small>Troca de lâmpadas · O Pátio</small></div></div>
+    <div class="aviso-voa" id="av2" data-z="70"><div class="ic" style="--c:var(--perigo)"><svg><use href="#i-alerta"/></svg></div><div><b>Conflito de agenda</b><small>Marcos em 2 endereços na quarta</small></div></div>
+    <div class="aviso-voa" id="av3" data-z="50"><div class="ic" style="--c:var(--pat)"><svg><use href="#i-caixa"/></svg></div><div><b>Material chegou</b><small>Almoxarifado · Portal BV</small></div></div>
+  </div>
+</section>
+
+<div class="fita" aria-label="Os seis espaços">
+  <div class="trilho">
+    <span style="--c:var(--pbv)"><i></i>Ponte Boa Viagem</span><span style="--c:var(--pat)"><i></i>O Pátio</span><span style="--c:var(--ptb)"><i></i>Portal BV</span><span style="--c:var(--pra)"><i></i>Ponte Recife Antigo</span><span style="--c:var(--tra)"><i></i>Portal RA</span><span style="--c:var(--pcf)"><i></i>Casa Forte</span>
+    <span style="--c:var(--pbv)" aria-hidden="true"><i></i>Ponte Boa Viagem</span><span style="--c:var(--pat)" aria-hidden="true"><i></i>O Pátio</span><span style="--c:var(--ptb)" aria-hidden="true"><i></i>Portal BV</span><span style="--c:var(--pra)" aria-hidden="true"><i></i>Ponte Recife Antigo</span><span style="--c:var(--tra)" aria-hidden="true"><i></i>Portal RA</span><span style="--c:var(--pcf)" aria-hidden="true"><i></i>Casa Forte</span>
+  </div>
+</div>
+
+<!-- ============ ANTES / AGORA ============ -->
+<section id="antes">
+  <div class="pino">
+    <div class="texto">
+      <div class="t1">
+        <span class="olho">Até hoje</span>
+        <h2>Tudo no grupo.<br>E no grupo, <em>tudo se perde.</em></h2>
+        <p class="lead">Pedido no meio da conversa, ninguém sabe quem ficou de fazer, o material chegou e ninguém avisou. E quanto já foi gasto, só fazendo a conta.</p>
+      </div>
+      <div class="t2">
+        <span class="olho">Agora</span>
+        <h2>Cada mensagem vira <em>uma tarefa.</em></h2>
+        <p class="lead">Com espaço, responsável, data e situação. Quem precisa saber recebe o aviso. E fica tudo registrado.</p>
+      </div>
+    </div>
+    <div class="caos" aria-hidden="true">
+      <div class="bolha" style="--c:var(--brand); left:2%; top:2%; transform:rotate(-3deg)"><b>Paulo</b>Gente, a lâmpada do estacionamento queimou de novo<small>19:02</small></div>
+      <div class="bolha" style="--c:var(--pbv); left:44%; top:9%; transform:rotate(2deg)"><b>Marcos</b>Qual estacionamento? 🤔<small>19:10</small></div>
+      <div class="bolha" style="--c:var(--pra); left:8%; top:24%; transform:rotate(1.5deg)"><b>Lia</b>Alguém comprou o cabo que o Marcos pediu?<small>08:41</small></div>
+      <div class="bolha minha" style="left:50%; top:30%; transform:rotate(-2deg)">Mandei no grupo semana passada 😅<small>08:43</small></div>
+      <div class="bolha" style="--c:var(--pat); left:0%; top:46%; transform:rotate(-1deg)"><b>Sara</b>Chegou uma caixa aqui na secretaria, é de quem?<small>10:15</small></div>
+      <div class="bolha" style="--c:var(--tra); left:46%; top:54%; transform:rotate(3deg)"><b>Tiago</b>Amanhã não consigo, tô no Portal<small>17:58</small></div>
+      <div class="bolha" style="--c:var(--brand); left:6%; top:70%; transform:rotate(2deg)"><b>Paulo</b>Quanto já foi na reforma da sala Kids?<small>21:30</small></div>
+      <div class="bolha" style="--c:var(--pcf); left:44%; top:80%; transform:rotate(-2.5deg)"><b>Davi</b>Terminei a pintura, alguém viu?<small>16:20</small></div>
+      <div class="ordem">
+        <div class="card-t" style="--c:var(--pat)"><div class="meio"><b>Trocar lâmpadas do estacionamento</b><small>O Pátio · Marcos · seg, manhã</small></div><span class="selo ag">Agendada</span></div>
+        <div class="card-t" style="--c:var(--pbv)"><div class="meio"><b>Cabo 2,5 mm para a sala Kids</b><small>Comprado · chega na quarta</small></div><span class="selo mat">Material</span></div>
+        <div class="card-t" style="--c:var(--ptb)"><div class="meio"><b>Caixa de tomadas recebida</b><small>Almoxarifado Portal BV · Marcos avisado</small></div><span class="selo ok">Chegou</span></div>
+        <div class="card-t" style="--c:var(--tra)"><div class="meio"><b>Vazamento no banheiro</b><small>Portal RA · Tiago · remarcada para quinta</small></div><span class="selo ex">Remarcada</span></div>
+        <div class="card-t" style="--c:var(--pcf)"><div class="meio"><b>Pintura do corredor</b><small>Casa Forte · Davi · com foto</small></div><span class="selo ok">Concluída</span></div>
+        <div class="card-t" style="--c:var(--pbv)"><div class="meio"><b>Reforma da sala Kids</b><small>R$ 12.480 de R$ 18.000 do orçamento</small></div><span class="selo">Projeto</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMINHO ============ -->
+<section id="caminho" class="escuro">
+  <div class="pino">
+    <div class="cab">
+      <div><span class="olho">Como funciona</span><h2 style="margin-top:14px">Todo serviço segue<br>o mesmo caminho.</h2></div>
+      <p class="lead" style="max-width:40ch">Role a página e acompanhe um pedido real do começo ao fim.</p>
+    </div>
+    <div class="etapas">
+      <div class="linha"><i></i></div>
+      <div class="etapa"><div class="bola">1</div><b>Pede</b><small>Qualquer um</small></div>
+      <div class="etapa"><div class="bola">2</div><b>Agenda</b><small>Gestão</small></div>
+      <div class="etapa"><div class="bola">3</div><b>Faz</b><small>Equipe</small></div>
+      <div class="etapa"><div class="bola">4</div><b>Confere</b><small>Gestão</small></div>
+      <div class="etapa"><div class="bola">5</div><b>Paga</b><small>Financeiro</small></div>
+    </div>
+    <div class="palco-caminho">
+      <div class="quem"><div class="ava">S</div><div><small>Agora com</small><b>Sara · Secretaria</b><p>Viu a mancha no salão e mandou foto pelo celular.</p></div></div>
+      <div class="tarefa-viva" style="border-left-color:var(--pcf)">
+        <div class="top"><span class="selo" style="background:#e3f6ec;color:#18794a">● Casa Forte</span><span class="selo st">Nova demanda</span></div>
+        <h3>Infiltração na parede do salão</h3>
+        <p style="color:var(--muted)">Mancha perto da janela, lado esquerdo do palco.</p>
+        <div class="meta">
+          <div><span>Quem faz</span><b class="m-quem">A definir</b></div>
+          <div><span>Quando</span><b class="m-quando">A definir</b></div>
+          <div><span>Especialidade</span><b>Obras civis</b></div>
+          <div><span>Mão de obra</span><b class="m-custo">R$ 450</b></div>
+        </div>
+        <div class="foto"><div class="foto-falsa"></div></div>
+      </div>
+      <div class="hist">
+        <h4>Histórico</h4>
+        <ol>
+          <li><small>seg, 09:12</small>Sara criou a demanda com foto</li>
+          <li><small>seg, 10:30</small>Paulo agendou para quarta, manhã, com Davi</li>
+          <li><small>qua, 08:05</small>Davi iniciou o serviço</li>
+          <li><small>qua, 11:40</small>Davi concluiu com foto</li>
+          <li><small>qua, 14:02</small>Paulo conferiu e aprovou</li>
+          <li><small>qui, 09:20</small>Lia registrou o pagamento de R$ 450</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="cab">
+      <span class="olho rv">Experimente aqui</span>
+      <h2 class="titulo dividir">Faça o caminho inteiro. Sem login.</h2>
+      <p class="lead rv">Uma versão simplificada do sistema, funcionando aqui na página. Troque de pessoa pelas abas: o que uma faz chega na hora para a outra. Siga as missões ao lado.</p>
+    </div>
+    <div class="dm rv">
+      <aside class="missoes" aria-label="Missões">
+        <h3>Missões</h3>
+        <small style="color:#9fc5bf"><span id="dm-cont">0</span> de 7 feitas</small>
+        <div class="barra"><i id="dm-barra"></i></div>
+        <ol id="dm-missoes"></ol>
+        <button class="zerar" id="dm-zerar"><svg width="16" height="16"><use href="#i-zerar"/></svg>Recomeçar do zero</button>
+      </aside>
+      <div class="dm-app">
+        <div class="dm-abas" role="tablist" id="dm-abas"></div>
+        <div class="dm-corpo" id="dm-corpo">
+          <div class="dm-vista" id="v-gestao" role="tabpanel"></div>
+          <div class="dm-vista" id="v-campo" role="tabpanel"></div>
+          <div class="dm-vista" id="v-fin" role="tabpanel"></div>
+          <div class="dm-vista" id="v-sec" role="tabpanel"></div>
+          <div id="dm-avisos" aria-live="polite"></div>
+          <div class="dm-parabens" id="dm-parabens">
+            <div>
+              <div class="ico"><svg><use href="#i-brilho"/></svg></div>
+              <h3>Você fez o caminho completo.</h3>
+              <p>Pediu, agendou, fez com foto, pediu material, comprou, recebeu e conferiu. É assim todo dia no sistema, com a equipe real.</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                <a class="btn tinta mag" href="../" data-cursor="Abrir">Abrir a demonstração completa <svg class="seta"><use href="#i-seta"/></svg></a>
+                <button class="btn mag" style="background:#fff;border:1px solid var(--line)" id="dm-denovo">Fazer de novo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:20px">Pessoas e dados fictícios. Nada aqui altera o sistema real.</p>
+  </div>
+</section>
+
+<!-- ============ FUNÇÕES ============ -->
+<section id="funcoes">
+  <div class="pino">
+    <div class="cab">
+      <div><span class="olho" style="color:var(--glow)">Para cada função</span><h2 style="margin-top:14px">Cada pessoa vê só<br>o que precisa.</h2></div>
+      <div class="cont"><b id="f-n">01</b> / 04</div>
+    </div>
+    <div class="faixa-h">
+      <article class="painel-f" style="--c:var(--glow)">
+        <div>
+          <span class="tag"><i></i>Gestão</span>
+          <h3>O dia em um olhar.</h3>
+          <p>Recebe as demandas, monta a agenda e confere o que foi feito.</p>
+          <ul>
+            <li><svg><use href="#i-ok"/></svg>Conflitos de agenda antes de acontecer</li>
+            <li><svg><use href="#i-ok"/></svg>Projetos com gasto contra o orçamento</li>
+            <li><svg><use href="#i-ok"/></svg>Preventivas que se criam sozinhas</li>
+          </ul>
+        </div>
+        <div class="img"><img src="img/g-painel.jpg" alt="Painel da Gestão" loading="lazy"></div>
+      </article>
+      <article class="painel-f" style="--c:var(--pra)">
+        <div>
+          <span class="tag"><i></i>Financeiro</span>
+          <h3>Nenhum pedido fica perdido.</h3>
+          <p>Analisa os pedidos de material, registra as compras e paga a mão de obra depois da conferência.</p>
+          <ul>
+            <li><svg><use href="#i-ok"/></svg>Aprovar, ajustar ou recusar com motivo</li>
+            <li><svg><use href="#i-ok"/></svg>Acima de R$ 5.000, vai para o conselho</li>
+            <li><svg><use href="#i-ok"/></svg>Pagamento só depois do serviço conferido</li>
+          </ul>
+        </div>
+        <div class="img"><img src="img/f-compras.jpg" alt="Compras de material no Financeiro" loading="lazy"></div>
+      </article>
+      <article class="painel-f" style="--c:var(--pat)">
+        <div>
+          <span class="tag"><i></i>Secretaria</span>
+          <h3>O material chega e todo mundo sabe.</h3>
+          <p>Confirma a chegada, diz onde guardou e registra as decisões do conselho.</p>
+          <ul>
+            <li><svg><use href="#i-ok"/></svg>Quem pediu é avisado de onde buscar</li>
+            <li><svg><use href="#i-ok"/></svg>Pauta do conselho pronta para imprimir</li>
+            <li><svg><use href="#i-ok"/></svg>Ata e decisão ficam no histórico</li>
+          </ul>
+        </div>
+        <div class="img"><img src="img/s-recebimentos.jpg" alt="Recebimentos da Secretaria" loading="lazy"></div>
+      </article>
+      <article class="painel-f" style="--c:var(--pbv)">
+        <div>
+          <span class="tag"><i></i>Equipe de campo</span>
+          <h3>No celular, como um aplicativo.</h3>
+          <p>Vê o que tem para hoje, conclui com foto, pede material e reporta problemas. Sem senha.</p>
+          <ul>
+            <li><svg><use href="#i-ok"/></svg>Onde, quando e com quem</li>
+            <li><svg><use href="#i-ok"/></svg>Avisos no celular quando algo muda</li>
+            <li><svg><use href="#i-ok"/></svg>"Não consegui" devolve para a Gestão</li>
+          </ul>
+        </div>
+        <div class="cels"><div class="cel"><img src="img/p-hoje.jpg" alt="Tarefas de hoje" loading="lazy"></div><div class="cel"><img src="img/p-concluir.jpg" alt="Concluir com foto" loading="lazy"></div><div class="cel"><img src="img/p-pedir.jpg" alt="Pedir material" loading="lazy"></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECURSOS ============ -->
+<section id="recursos">
+  <div class="wrap">
+    <div class="cab">
+      <span class="olho rv">Por dentro</span>
+      <h2 class="titulo dividir">Telas reais. Passe o mouse para olhar de perto.</h2>
+    </div>
+    <div class="bento">
+      <article class="bc g1 rv tilt"><div class="brilho"></div>
+        <h3>Agenda sem conflito</h3><p>Cada linha é uma pessoa, cada cor é um espaço. Arrastou, remarcou. O sistema avisa quando alguém está em dois lugares ao mesmo tempo ou quando há culto no espaço.</p>
+        <div class="shot lupa" data-cursor="Zoom"><img src="img/g-agenda.jpg" alt="Agenda da equipe por pessoa e dia" loading="lazy"><div class="lente"></div></div>
+      </article>
+      <article class="bc g2 escuro rv tilt"><div class="brilho"></div>
+        <div class="grande">6</div><h3 style="margin-top:12px">espaços, uma agenda</h3><p>Cada espaço com sua cor, do pedido ao relatório.</p>
+        <div class="espacos-l"><span style="--c:var(--pbv)"><i></i>Ponte BV</span><span style="--c:var(--pat)"><i></i>O Pátio</span><span style="--c:var(--ptb)"><i></i>Portal BV</span><span style="--c:var(--pra)"><i></i>Ponte RA</span><span style="--c:var(--tra)"><i></i>Portal RA</span><span style="--c:var(--pcf)"><i></i>Casa Forte</span></div>
+      </article>
+      <article class="bc g3 rv tilt"><div class="brilho"></div>
+        <h3>Projetos e obras</h3><p>Uma obra maior vira um projeto com etapas. Avanço e gasto contra o orçamento, somados sozinhos.</p>
+        <div class="shot lupa" data-cursor="Zoom"><img src="img/g-projeto.jpg" alt="Projeto da reforma da sala Kids" loading="lazy"><div class="lente"></div></div>
+      </article>
+      <article class="bc g4 rv tilt"><div class="brilho"></div>
+        <h3>Preventivas</h3><p>Filtro de ar, extintor, revisão do som: cadastre uma vez e a tarefa aparece na hora certa.</p>
+        <div class="shot lupa" data-cursor="Zoom"><img src="img/g-preventivas.jpg" alt="Planos de manutenção preventiva" loading="lazy"><div class="lente"></div></div>
+      </article>
+      <article class="bc g5 escuro rv tilt"><div class="brilho"></div>
+        <div class="grande">0</div><h3 style="margin-top:12px">senhas para decorar</h3><p>Entra com o nome e um código de 6 números. Fica conectado no aparelho.</p>
+      </article>
+      <article class="bc g6 rv tilt"><div class="brilho"></div>
+        <h3>Relatórios</h3><p>Quanto foi gasto em cada espaço e em cada mês, separando material e mão de obra. Exporta para planilha.</p>
+        <div class="shot lupa" data-cursor="Zoom"><img src="img/g-relatorios.jpg" alt="Relatório de gastos por espaço" loading="lazy"><div class="lente"></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NÚMEROS ============ -->
+<section id="numeros" class="escuro">
+  <div class="wrap">
+    <p class="frase-grande" id="frase">Nenhum pedido se perde. Cada serviço tem dono, data, foto e custo. E quem precisa saber, sabe na hora.</p>
+    <div class="nums">
+      <div class="num rv"><b data-n="6">0</b><span>espaços na mesma agenda</span></div>
+      <div class="num rv"><b data-n="4">0</b><span>funções, cada uma com sua tela</span></div>
+      <div class="num rv"><b data-n="5">0</b><span>etapas de todo serviço, registradas</span></div>
+      <div class="num rv"><b data-n="0">0</b><span>senhas para lembrar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VÍDEO ============ -->
+<section id="video">
+  <div class="wrap">
+    <div class="video-box rv-img">
+      <video id="vid" src="video.mp4" poster="img/poster.jpg" preload="none" playsinline controls></video>
+      <div class="capa" id="vid-capa"><button class="play mag" data-cursor="Assistir" aria-label="Assistir o vídeo de 1 minuto"><svg><use href="#i-play"/></svg></button><small>O sistema em 1 minuto</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMEÇAR ============ -->
+<section id="comecar">
+  <div class="wrap comecar">
+    <div>
+      <span class="olho rv">Para começar</span>
+      <h2 class="titulo dividir">Três passos. Nenhuma senha.</h2>
+      <ol class="passos">
+        <li class="rv"><div><b>Receba o link pelo WhatsApp</b><span>A Gestão cadastra você e envia o endereço do sistema.</span></div></li>
+        <li class="rv"><div><b>Entre com o seu nome e um código</b><span>Digite seu nome, receba 6 números e pronto. Você fica conectado.</span></div></li>
+        <li class="rv"><div><b>Instale no celular</b><span>Vira um ícone na tela, com avisos quando algo muda. O tutorial da sua função abre sozinho na primeira vez.</span></div></li>
+      </ol>
+    </div>
+    <div class="cel rv"><img src="img/login-codigo-m.jpg" alt="Tela de entrada com o nome e o código" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="background:var(--claro)">
+  <div class="wrap faq">
+    <div><span class="olho rv">Perguntas</span><h2 class="titulo dividir">O que costumam perguntar.</h2></div>
+    <div class="lista">
+      <details class="rv"><summary>Preciso instalar alguma coisa?<i></i></summary><div class="resp">Não. É um endereço na internet que funciona no navegador. No celular, dá para adicionar à tela inicial e ele passa a funcionar como um aplicativo, com avisos.</div></details>
+      <details class="rv"><summary>Quem vê o quê?<i></i></summary><div class="resp">Cada função vê só o que precisa. A equipe de campo vê as próprias tarefas; o Financeiro, pedidos e pagamentos; a Secretaria, recebimentos e conselho; a Gestão, tudo. Cada ação fica registrada com nome, data e hora.</div></details>
+      <details class="rv"><summary>E quem não usa celular?<i></i></summary><div class="resp">Prestadores sem acesso aparecem na agenda normalmente, e a Gestão registra o trabalho deles.</div></details>
+      <details class="rv"><summary>Como funciona o material?<i></i></summary><div class="resp">O profissional pede pela tarefa, o Financeiro analisa e compra, a Secretaria confirma a chegada e onde guardou, e o profissional é avisado de onde buscar. Acima de R$ 5.000, o pedido passa antes pelo conselho.</div></details>
+      <details class="rv"><summary>Os dados ficam seguros?<i></i></summary><div class="resp">O acesso é por código de uso único, cada pessoa só vê o que a função permite e todas as mudanças ficam no histórico. O banco de dados fica num serviço profissional (Supabase).</div></details>
+      <details class="rv"><summary>Posso ver o sistema de verdade antes?<i></i></summary><div class="resp">Sim. A demonstração completa tem dados de exemplo e deixa você entrar como cada pessoa da equipe, para ver o sistema pelos olhos de cada função.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIM ============ -->
+<section id="fim">
+  <div class="wrap">
+    <div class="palavras" aria-label="Pede. Agenda. Faz. Confere."><span>Pede.</span><span>Agenda.</span><span>Faz.</span><span>Confere.</span></div>
+    <p class="rv">Obras e manutenção dos espaços da Ponte, num lugar só.</p>
+    <div class="acoes rv">
+      <a class="btn pri mag" href="../" data-cursor="Entrar">Entrar no sistema <svg class="seta"><use href="#i-seta"/></svg></a>
+      <a class="btn sec mag" href="#demo" data-cursor="Testar">Experimentar de novo</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/ponte-h-white.svg" alt="A Ponte">
+    <span>Obras e manutenção · Telas com dados fictícios</span>
+    <a href="#topo">Voltar ao topo ↑</a>
+  </div>
+</footer>
+
+<noscript><style>.rv, .rv-img { opacity: 1 !important; transform: none !important; clip-path: none !important; } #pre { display: none; }</style></noscript>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script src="demo.js"></script>
+<script src="conheca.js"></script>
+</body>
+</html>

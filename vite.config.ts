@@ -50,6 +50,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: base + 'index.html',
+        // a página de apresentação é estática e não deve abrir o app
+        navigateFallbackDenylist: [/\/conheca\//],
+        globIgnores: ['conheca/**'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
