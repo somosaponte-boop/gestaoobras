@@ -13,7 +13,7 @@ import { AvisosCelular } from './AvisosCelular'
 import { Busca } from './Busca'
 import { FilaAviso } from './FilaAviso'
 import { FaixaDemo } from './Demo'
-import { BotaoTutorial } from './Tutorial'
+import { BotaoTutorial } from './BotaoTutorial'
 
 type Item = { to: string; label: string; icon: ReactNode; badge?: number; red?: boolean }
 

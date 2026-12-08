@@ -1,17 +1,33 @@
+import { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import { useTempoReal } from './lib/dados'
 import { useEnvioDaFila } from './components/FilaAviso'
 import { Carregando } from './components/ui'
+import { carregar } from './lib/carregar'
 import Login from './pages/Login'
-import { Onboarding } from './components/Onboarding'
-import Agenda from './pages/Agenda'
-import Profissional from './pages/Profissional'
-import { Espacos, Painel, ProjetoDetalhe, Projetos, TarefaRota, Tarefas } from './pages/Gestao'
-import { Compras, Conselho, Pauta, Recebimentos } from './pages/Material'
-import Preventivas from './pages/Preventivas'
-import Relatorios from './pages/Relatorios'
-import { Config, Equipe } from './pages/Cadastros'
+
+// Cada tela é baixada só quando a pessoa abre (o celular da equipe de campo não baixa a parte da Gestão)
+const Onboarding = carregar(() => import('./components/Onboarding').then((m) => ({ default: m.Onboarding })))
+const Profissional = carregar(() => import('./pages/Profissional'))
+const Agenda = carregar(() => import('./pages/Agenda'))
+const Preventivas = carregar(() => import('./pages/Preventivas'))
+const Relatorios = carregar(() => import('./pages/Relatorios'))
+const gestao = () => import('./pages/Gestao')
+const Painel = carregar(() => gestao().then((m) => ({ default: m.Painel })))
+const Tarefas = carregar(() => gestao().then((m) => ({ default: m.Tarefas })))
+const TarefaRota = carregar(() => gestao().then((m) => ({ default: m.TarefaRota })))
+const Projetos = carregar(() => gestao().then((m) => ({ default: m.Projetos })))
+const ProjetoDetalhe = carregar(() => gestao().then((m) => ({ default: m.ProjetoDetalhe })))
+const Espacos = carregar(() => gestao().then((m) => ({ default: m.Espacos })))
+const material = () => import('./pages/Material')
+const Compras = carregar(() => material().then((m) => ({ default: m.Compras })))
+const Recebimentos = carregar(() => material().then((m) => ({ default: m.Recebimentos })))
+const Conselho = carregar(() => material().then((m) => ({ default: m.Conselho })))
+const Pauta = carregar(() => material().then((m) => ({ default: m.Pauta })))
+const cadastros = () => import('./pages/Cadastros')
+const Equipe = carregar(() => cadastros().then((m) => ({ default: m.Equipe })))
+const Config = carregar(() => cadastros().then((m) => ({ default: m.Config })))
 
 export default function App() {
   const { sessao, eu, pronto, tem, adm, sair } = useAuth()
@@ -30,13 +46,14 @@ export default function App() {
   }
 
   // Primeiro acesso: passo a passo de configuração antes de entrar
-  if (!eu.onboarding_em) return <Onboarding />
+  if (!eu.onboarding_em) return <Suspense fallback={<Carregando />}><Onboarding /></Suspense>
 
   const inicio = tem('gestao') ? '/painel' : tem('financeiro') ? '/compras' : tem('secretaria') ? '/recebimentos' : '/app'
   const so = (ok: boolean, el: React.ReactElement) => (ok ? el : <Navigate to={inicio} replace />)
   const g = tem('gestao'), f = tem('financeiro'), s = tem('secretaria')
 
   return (
+    <Suspense fallback={<Carregando />}>
     <Routes>
       <Route path="/" element={<Navigate to={inicio} replace />} />
       <Route path="/app" element={so(tem('profissional') || adm, <Profissional />)} />
@@ -57,5 +74,6 @@ export default function App() {
       <Route path="/config" element={so(g, <Config />)} />
       <Route path="*" element={<Navigate to={inicio} replace />} />
     </Routes>
+    </Suspense>
   )
 }

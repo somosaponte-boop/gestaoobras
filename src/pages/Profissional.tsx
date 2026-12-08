@@ -12,7 +12,7 @@ import type { Tarefa } from '../lib/supabase'
 import { AvisosCelular } from '../components/AvisosCelular'
 import { ListaAvisos } from '../components/Layout'
 import { FaixaDemo } from '../components/Demo'
-import { BotaoTutorial } from '../components/Tutorial'
+import { BotaoTutorial } from '../components/BotaoTutorial'
 import { FilaAviso } from '../components/FilaAviso'
 
 type Aba = 'hoje' | 'semana' | 'material' | 'avisos'

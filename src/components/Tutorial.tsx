@@ -1,5 +1,4 @@
-// Tutorial por nível de acesso: abre sozinho no primeiro acesso de cada pessoa em cada aparelho
-// e fica sempre à mão pelo botão pulsando no canto da tela.
+// Conteúdo do tutorial por nível de acesso. Carregado só quando abre (ver BotaoTutorial).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Bell, Box, CalendarClock, CalendarDays, Camera, Check, CheckCheck, FolderKanban,
@@ -9,13 +8,11 @@ import { useAuth } from '../auth'
 import { useDemo } from './Demo'
 import { primeiroNome } from '../lib/format'
 
-type Trilha = 'gestao' | 'financeiro' | 'secretaria' | 'profissional'
+export type Trilha = 'gestao' | 'financeiro' | 'secretaria' | 'profissional'
 type Slide = { titulo: string; texto: ReactNode; dicas?: ReactNode[]; onde?: string; mock: ReactNode }
 
-const ORDEM: Trilha[] = ['gestao', 'financeiro', 'secretaria', 'profissional']
 const NOME: Record<Trilha, string> = { gestao: 'Gestão', financeiro: 'Financeiro', secretaria: 'Secretaria', profissional: 'Equipe de campo' }
 const COR = { pbv: '#2f6fed', pat: '#8b5cf6', tbv: '#e0457b', pra: '#e08a1e', tra: '#0e9bb5', pcf: '#1f9d6b' }
-const chave = (id: string) => 'obras-ponte-tutorial-' + id
 
 /* ---------- miniaturas das telas ---------- */
 
@@ -477,7 +474,7 @@ const TRILHAS: Record<Trilha, Slide[]> = {
 
 /* ---------- tutorial ---------- */
 
-function Tutorial({ trilhas, fechar }: { trilhas: Trilha[]; fechar: () => void }) {
+export default function Tutorial({ trilhas, fechar }: { trilhas: Trilha[]; fechar: () => void }) {
   const { eu } = useAuth()
   const demo = useDemo()
   const [trilha, setTrilha] = useState<Trilha>(trilhas[0])
@@ -565,30 +562,5 @@ function Tutorial({ trilhas, fechar }: { trilhas: Trilha[]; fechar: () => void }
         </footer>
       </div>
     </div>
-  )
-}
-
-/** Botão pulsando que abre o tutorial; na primeira vez da pessoa neste aparelho, abre sozinho */
-export function BotaoTutorial() {
-  const { eu } = useAuth()
-  const [aberto, setAberto] = useState(false)
-  const trilhas = ORDEM.filter((t) => eu?.papeis.includes(t))
-  useEffect(() => {
-    if (!eu || localStorage.getItem(chave(eu.id))) return
-    const t = setTimeout(() => setAberto(true), 500)
-    return () => clearTimeout(t)
-  }, [eu])
-  const fechar = useCallback(() => {
-    setAberto(false)
-    if (eu) localStorage.setItem(chave(eu.id), new Date().toISOString())
-  }, [eu])
-  if (!eu || !trilhas.length) return null
-  return (
-    <>
-      <button className="tut-fab" onClick={() => setAberto(true)} aria-label="Abrir o tutorial" title="Tutorial: como usar o sistema">
-        <GraduationCap size={20} /><span>Tutorial</span>
-      </button>
-      {aberto && <Tutorial trilhas={trilhas} fechar={fechar} />}
-    </>
   )
 }
