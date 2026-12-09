@@ -95,8 +95,23 @@
 
   /* ---------- vídeo ---------- */
   const vid = $('#vid'), capa = $('#vid-capa')
-  capa.addEventListener('click', () => { capa.classList.add('some'); vid.play() })
-  vid.addEventListener('play', () => capa.classList.add('some'))
+  capa.addEventListener('click', () => { capa.classList.add('some'); vid.controls = true; vid.play() })
+  vid.addEventListener('play', () => { capa.classList.add('some'); vid.controls = true })
+
+  /* ---------- telas: no toque, abrir a imagem grande ---------- */
+  if (!fino) {
+    const t = $('#t-telas'); if (t) t.textContent = 'Telas reais. Toque numa tela para ver de perto.'
+    const cx = document.createElement('div')
+    cx.id = 'ampliar'; cx.setAttribute('role', 'dialog'); cx.setAttribute('aria-label', 'Tela ampliada')
+    cx.innerHTML = '<div class="rolo"><img alt=""></div><button aria-label="Fechar">×</button><p>Arraste para os lados para ver a tela inteira</p>'
+    document.body.append(cx)
+    cx.addEventListener('click', (e) => { if (e.target === cx || e.target.closest('button')) cx.classList.remove('on') })
+    $$('.lupa').forEach((l) => l.addEventListener('click', () => {
+      const img = $('img', l), g = $('img', cx)
+      g.src = img.currentSrc || img.src; g.alt = img.alt
+      cx.classList.add('on'); $('.rolo', cx).scrollLeft = 0
+    }))
+  }
 
   /* ---------- sem GSAP (CDN fora do ar) ou movimento reduzido: tudo visível ---------- */
   if (!temGsap || reduz) {
@@ -210,7 +225,10 @@
 
   /* ---------- antes → agora ---------- */
   const mm = gsap.matchMedia()
-  ;(() => {
+  mm.add('(max-width: 860px)', () => {
+    $$('#antes .bolha, #antes .card-t').forEach((el, i) => gsap.from(el, { opacity: 0, y: 24, x: el.classList.contains('bolha') ? (i % 2 ? 24 : -24) : 0, duration: .6, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }))
+  })
+  mm.add('(min-width: 861px)', () => {
     const bolhas = $$('#antes .bolha'), cards = $$('#antes .card-t')
     const ALVO = [0, 0, 1, 1, 2, 3, 5, 4]
     const centro = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }
@@ -229,7 +247,7 @@
     })
     tl.fromTo(cards, { opacity: 0, scale: .9, y: 20 }, { opacity: 1, scale: 1, y: 0, stagger: .05, duration: .3, ease: 'back.out(1.8)' }, 'm+=.35')
       .to({}, { duration: .3 })
-  })()
+  })
 
   /* ---------- o caminho de um serviço ---------- */
   ;(() => {

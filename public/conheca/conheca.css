@@ -550,3 +550,56 @@ footer a:hover { color: #fff; }
   .painel-f h3 { font-size: clamp(26px, 2.5vw, 36px); }
   .painel-f .cels .cel { width: 27%; }
 }
+
+/* ---------- celular: revisão ---------- */
+@media (max-width: 860px) {
+  /* antes: sem fixar na tela, a conversa vira uma lista e depois os cartões */
+  #antes .pino { display: flex; flex-direction: column; gap: 12px; height: auto; min-height: 0; padding: 96px 0 70px; }
+  #antes .texto, #antes .caos { display: contents; }
+  #antes .texto > div { position: static; }
+  #antes .t1 { order: 1; margin-bottom: 8px; }
+  #antes .bolha { order: 2; position: static; transform: none !important; max-width: 84%; align-self: flex-start; }
+  #antes .bolha:nth-child(even) { align-self: flex-end; }
+  #antes .texto .t2 { order: 3; opacity: 1; margin-top: 48px; }
+  #antes .ordem { order: 4; position: static; gap: 10px; }
+  #antes .card-t { opacity: 1; }
+  /* caminho: tudo cabe numa tela */
+  #caminho .pino { height: 100svh; min-height: 0; justify-content: flex-start; gap: 18px; padding: 82px 0 14px; }
+  #caminho .cab h2 { font-size: 30px; margin-top: 10px !important; }
+  #caminho .cab .lead { display: none; }
+  .palco-caminho { gap: 12px; }
+  .palco-caminho .quem { order: -2; padding: 12px 14px; align-items: flex-start; }
+  .palco-caminho .quem .ava { width: 40px; height: 40px; border-radius: 12px; font-size: 18px; }
+  .palco-caminho .quem b { font-size: 17px; margin: 2px 0 0; }
+  .palco-caminho .quem small { font-size: 11px; }
+  .palco-caminho .quem p { display: block; font-size: 14px; margin-top: 2px; line-height: 1.35; }
+  .tarefa-viva { padding: 16px 16px 16px 18px; border-radius: 20px; }
+  .tarefa-viva h3 { font-size: 21px; }
+  .tarefa-viva .meta { margin-top: 12px; font-size: 14px; gap: 8px 14px; }
+  .tarefa-viva .foto { margin-top: 12px; }
+  .tarefa-viva .foto.on, .foto-falsa { height: 74px; }
+  /* demo: só a missão da vez, abas mais estreitas */
+  .missoes { padding: 18px; }
+  .missoes li:not(.atual) { display: none; }
+  .dm-aba { min-width: 0; flex: 0 0 auto; padding: 8px 12px 8px 8px; gap: 8px; }
+  .dm-aba .av { width: 30px; height: 30px; border-radius: 10px; }
+  .dm-aba b { font-size: 14px; }
+  .dm-aba small { display: none; }
+  .dm-aba .sino { right: -4px; top: -4px; }
+  /* vídeo */
+  .video-box { border-radius: 20px; }
+  .video-box .play { width: 76px; height: 76px; }
+  .video-box .play svg { width: 28px; height: 28px; margin-left: 4px; }
+  .video-box .capa small { left: 16px; bottom: 12px; font-size: 14px; }
+  /* telas: tocar para ampliar */
+  .lupa { cursor: zoom-in; }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  .tarefa-viva .meta div:nth-child(n+3) { display: none; }
+}
+#ampliar { position: fixed; inset: 0; z-index: 200; background: rgb(7 25 23 / .94); display: grid; place-items: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#ampliar.on { opacity: 1; pointer-events: auto; }
+#ampliar .rolo { max-height: 100%; max-width: 100%; overflow: auto; border-radius: 14px; -webkit-overflow-scrolling: touch; }
+#ampliar img { display: block; width: auto; max-width: none; height: min(80svh, 900px); }
+#ampliar button { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 24px; line-height: 1; }
+#ampliar p { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: #b9d8d3; font-size: 13px; }

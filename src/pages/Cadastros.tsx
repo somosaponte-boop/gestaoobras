@@ -56,7 +56,7 @@ export function Equipe() {
       <CodigosPendentes />
       <div className="toolbar"><div className="seg"><button className={!inativos ? 'on' : ''} onClick={() => setInativos(false)}>Ativos</button><button className={inativos ? 'on' : ''} onClick={() => setInativos(true)}>Inativos</button></div></div>
       <div className="card" style={{ overflowX: 'auto' }}>
-        <table style={{ minWidth: 900 }}>
+        <table className="tab-fixa" style={{ minWidth: 900 }}>
           <thead><tr><th>Pessoa</th><th>Especialidade</th><th>Vínculo</th><th>Lotação</th><th>Esta semana (seg → dom)</th><th>Abertas</th><th>Acesso</th></tr></thead>
           <tbody>
             {lista.map((p) => {

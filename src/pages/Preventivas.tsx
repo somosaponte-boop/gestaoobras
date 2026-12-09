@@ -51,7 +51,7 @@ export default function Preventivas() {
       </div>
       <div className="card" style={{ overflowX: 'auto' }}>
         {planos.length ? (
-          <table style={{ minWidth: 760 }}>
+          <table className="tab-fixa" style={{ minWidth: 760 }}>
             <thead><tr><th>Plano</th><th>Espaço</th><th>Frequência</th><th>Próxima</th><th>Profissional</th><th>Última tarefa</th><th /></tr></thead>
             <tbody>
               {planos.map((p) => {

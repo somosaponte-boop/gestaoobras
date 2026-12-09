@@ -912,3 +912,30 @@ button.impl-caixa:focus-visible { outline: 2px solid var(--brand); outline-offse
   .impl-lista { margin-left: 0; }
   .impl-topo { align-items: flex-start; }
 }
+
+/* ---------------- celular: revisão geral ---------------- */
+@media (max-width: 640px) {
+  html, body { overflow-x: clip; }
+  /* cabeçalho: título e ícones na primeira linha, ação da página embaixo */
+  .top { flex-wrap: wrap; gap: 8px; }
+  .top > * { order: 5; }
+  .top > div:first-child { order: 1; flex: 1 1 0; min-width: 0; }
+  .top > .spacer { display: none; }
+  .top > .icon-btn, .top > .nova { order: 3; }
+  .top::after { content: ""; order: 4; flex-basis: 100%; height: 0; }
+  .top > .btn:not(.nova) { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+  .top h1 { font-size: 21px; }
+  /* números grandes cabem no cartão */
+  .kpi { padding: 14px; }
+  .kpi .v { font-size: min(28px, 6.4vw); }
+  /* gráfico de barras rola para o lado */
+  .barras { overflow-x: auto; gap: 8px; scrollbar-width: thin; padding-bottom: 4px; }
+  .bcol { flex: 0 0 46px; min-width: 46px; }
+  .bcol .bv { font-size: 9.5px; }
+  /* listas: o botão desce para baixo do texto quando falta espaço */
+  .item { flex-wrap: wrap; }
+  .item > .grow { flex: 1 1 190px; }
+  .item > .grow ~ .btn { margin-left: auto; }
+  /* tabela da equipe: nome fixo à esquerda ao rolar */
+  .tab-fixa th:first-child, .tab-fixa td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 168px; box-shadow: 1px 0 0 var(--line); }
+}

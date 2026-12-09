@@ -113,7 +113,7 @@ export default function Relatorios() {
       <div className="card pad" style={{ marginBottom: 16 }}>
         <div className="sec-h"><h2>Gasto por mês</h2><span className="sub">material + mão de obra</span></div>
         {lancs.length ? (
-          <div className="barras" role="img" aria-label="Gasto por mês">
+          <div className="barras" role="img" aria-label="Gasto por mês" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth }}>
             {porMes.map((x) => (
               <div className="bcol" key={x.m} title={`${nomeMes(x.m)}: ${dinheiro(x.v, true)}`}>
                 <span className="bv">{x.v ? dinheiro(x.v) : ''}</span>
@@ -126,7 +126,7 @@ export default function Relatorios() {
       </div>
 
       <div className="card" style={{ overflowX: 'auto' }}>
-        <table style={{ minWidth: 760 }}>
+        <table className="tab-fixa" style={{ minWidth: 760 }}>
           <thead><tr><th>Espaço</th><th className="num">Material</th><th className="num">Mão de obra</th><th className="num">Total</th><th className="num">Concluídas</th><th className="num">Problemas reportados</th><th className="num">Dias até concluir</th></tr></thead>
           <tbody>
             {linhas.map((x) => (
