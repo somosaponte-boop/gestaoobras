@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, Bell, Box, CalendarClock, CalendarDays, FolderKanban, Gavel, Home, KeyRound, LayoutList, LogOut, MapPin, Menu, Plus, Search, Settings, ShoppingCart, Smartphone, Users } from 'lucide-react'
+import { BarChart3, Bell, Box, CalendarClock, CalendarDays, FolderKanban, Gavel, Home, KeyRound, LayoutList, ListChecks, LogOut, MapPin, Menu, Plus, Search, Settings, ShoppingCart, Smartphone, Users } from 'lucide-react'
 import { useAuth } from '../auth'
 import { useBase, useCodigosPendentes, useNotificacoes } from '../lib/dados'
 import { useAcoes } from '../lib/acoes'
@@ -54,6 +54,7 @@ export default function Layout({ titulo, acao, children }: { titulo: string; aca
     cad.push({ to: '/equipe', label: 'Equipe', icon: <Users size={18} />, badge: codigos.length, red: true })
     cad.push({ to: '/espacos', label: 'Espaços', icon: <MapPin size={18} /> })
     cad.push({ to: '/config', label: 'Configurações', icon: <Settings size={18} /> })
+    cad.push({ to: '/implantacao', label: 'Implantação', icon: <ListChecks size={18} /> })
   }
   if (tem('profissional')) cad.push({ to: '/app', label: 'Minhas tarefas', icon: <Smartphone size={18} /> })
 

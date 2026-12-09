@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"config": {
                   Row: {
-                    "id": number,"limite_conselho": number,"modo_demo": boolean,"whatsapp_ativo": boolean
+                    "id": number,"implantacao": Json,"limite_conselho": number,"modo_demo": boolean,"whatsapp_ativo": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: number,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
+                    "id"?: number,"implantacao"?: Json,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
                   }
                   Update: {
-                    "id"?: number,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
+                    "id"?: number,"implantacao"?: Json,"limite_conselho"?: number,"modo_demo"?: boolean,"whatsapp_ativo"?: boolean
                   }
                   Relationships: [
                     

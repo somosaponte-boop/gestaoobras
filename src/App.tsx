@@ -28,6 +28,7 @@ const Pauta = carregar(() => material().then((m) => ({ default: m.Pauta })))
 const cadastros = () => import('./pages/Cadastros')
 const Equipe = carregar(() => cadastros().then((m) => ({ default: m.Equipe })))
 const Config = carregar(() => cadastros().then((m) => ({ default: m.Config })))
+const Implantacao = carregar(() => import('./pages/Implantacao'))
 
 export default function App() {
   const { sessao, eu, pronto, tem, adm, sair } = useAuth()
@@ -72,6 +73,7 @@ export default function App() {
       <Route path="/equipe" element={so(g, <Equipe />)} />
       <Route path="/espacos" element={so(g, <Espacos />)} />
       <Route path="/config" element={so(g, <Config />)} />
+      <Route path="/implantacao" element={so(g, <Implantacao />)} />
       <Route path="*" element={<Navigate to={inicio} replace />} />
     </Routes>
     </Suspense>

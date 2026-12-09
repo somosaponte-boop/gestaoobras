@@ -1,7 +1,7 @@
 import { AvisosCelular } from '../components/AvisosCelular'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, Box, CalendarDays, ClipboardCheck, Clock, Gavel, Pencil, Plus, Route, Undo2, Users } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ListChecks, Box, CalendarDays, ClipboardCheck, Clock, Gavel, Pencil, Plus, Route, Undo2, Users } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useBase, useConcluidasAntigas, useProjetoCompleto, type Base } from '../lib/dados'
 import { useAuth } from '../auth'
@@ -10,6 +10,7 @@ import { COMPRA_ABERTA, ESTADOS, ORDEM_ESTADOS, compraAtrasada, conflitos, datas
 import { CTag, Carregando, EspTag, Passos, StTag, Urgente, Vazio, useUI, clicavel } from '../components/ui'
 import { Conferir, ProjetoForm, TarefaDetalhe, TarefaForm } from '../components/modais'
 import type { Projeto, Tarefa } from '../lib/supabase'
+import { useImplantacao } from '../lib/implantacao'
 
 /** Andamento do projeto: contagens de todo o período vêm do banco (resumo_projetos);
  *  ts = tarefas do projeto que estão carregadas (abertas e recentes) */
@@ -31,6 +32,7 @@ export function Painel() {
   const b = useBase()
   const { abrir } = useUI()
   const nav = useNavigate()
+  const impl = useImplantacao()
   if (b.carregando) return <Layout titulo="Painel"><Carregando /></Layout>
   const hoje = hojeISO()
   const conf = conflitos(b.tarefas, b.espacos, hoje)
@@ -94,6 +96,13 @@ export function Painel() {
   return (
     <Layout titulo="Painel">
       <AvisosCelular compacto dispensavel />
+      {impl.feitos < impl.total && (
+        <Link to="/implantacao" className="card pad impl-atalho">
+          <div className="ico brand"><ListChecks size={17} /></div>
+          <div className="grow"><b>Implantação do sistema</b><div className="small muted">{impl.feitos} de {impl.total} passos feitos · continue o passo a passo</div><div className="prog" style={{ marginTop: 8 }}><i style={{ width: Math.round((impl.feitos / impl.total) * 100) + '%' }} /></div></div>
+          <span className="btn sm pri">Continuar</span>
+        </Link>
+      )}
       <div className="kpis">
         <div className="card kpi"><div className="l">Tarefas hoje</div><div className="v">{deHoje.length}</div></div>
         <div className="card kpi"><div className="l">Em execução agora</div><div className="v">{exec.length}</div></div>

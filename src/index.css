@@ -882,3 +882,33 @@ kbd { font: 700 11px/1 var(--font, inherit); padding: 3px 6px; border-radius: 6p
 @media (prefers-reduced-motion: reduce) {
   .tut-fab::before, .tut-fab::after, .tm *, .tut-slide, .tut { animation: none !important; }
 }
+
+/* Implantação (checklist da Gestão) */
+.impl-topo { display: flex; gap: 20px; align-items: center; margin-bottom: 14px; }
+.impl-num { text-align: center; flex: none; min-width: 72px; }
+.impl-num b { display: block; font-size: 34px; line-height: 1; color: var(--brand); }
+.impl-num span { font-size: 12.5px; color: var(--muted); }
+.impl-etapa { margin-top: 14px; }
+.impl-cab { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.impl-cab h2 { font-size: 17px; margin: 1px 0 2px; }
+.impl-n { width: 32px; height: 32px; border-radius: 99px; flex: none; display: grid; place-items: center; font-weight: 800; background: var(--brand-soft); color: var(--brand); }
+.impl-n.ok { background: var(--ok); color: #fff; }
+.impl-lista { margin-left: 46px; }
+.impl-passo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+.impl-passo:first-child { border-top: 0; }
+.impl-caixa { width: 22px; height: 22px; flex: none; margin-top: 1px; border-radius: 7px; border: 2px solid var(--line-2, #c9d6d3); background: var(--surface); display: grid; place-items: center; color: #fff; padding: 0; cursor: pointer; transition: background .15s, border-color .15s; }
+button.impl-caixa:hover { border-color: var(--brand); }
+button.impl-caixa:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.impl-caixa.auto { cursor: default; border-style: dashed; }
+.impl-passo.feito .impl-caixa { background: var(--ok); border-color: var(--ok); border-style: solid; }
+.impl-tit { font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.impl-passo.feito .impl-tit { color: var(--muted); }
+.impl-tit .tag { font-size: 11px; padding: 2px 7px; }
+.impl-det { margin-top: 3px; color: var(--ink-2, var(--muted)); }
+.impl-acoes, .impl-faltam { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.impl-atalho { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; color: inherit; text-decoration: none; }
+.impl-atalho:hover { border-color: var(--brand); }
+@media (max-width: 640px) {
+  .impl-lista { margin-left: 0; }
+  .impl-topo { align-items: flex-start; }
+}
